@@ -25,8 +25,57 @@ This pattern is repeated for all the polygons that the outline consist of.
 ** It is recommended to keep the outline as simple as possible**.      
 
 ## Top and Bottom
+The top and bottom function are cloud of points. It is possible to define top and bottom as separate functions or as one function
+
+If top and bottom are separate function the two files are needed with the following format
+```
+X1 Y1 V1
+X2 Y2 V2
+.  .  .
+.  .  .
+```
+where X and Y are the coordinates of the cloud points and V is the elevation value.
+
+If top and bottom is defined on the same file the only one file is needed with the following format
+```
+X1 Y1 T1 B1
+X2 Y2 T2 B2
+.  .  .  .
+.  .  .  .
+```
+where T is the top and B the bottom elevation defined on point (X,Y). In that case Bottom options should left blank.
+
+The second option is more efficient.
 
 ## ProcessorPolys and ExpandedPolys
+The format for both files is the same
+```
+Nproc
+ID1 n1
+X1 Y1
+X2 Y2
+. .
+. .
+Xn1 Yn1
+ID2 n2
+X1 Y1
+X2 Y2
+. .
+. .
+Xn2 Yn2
+. .
+. .
+```
+where `Nproc` is the number of processors to use in the simulation
+ID is the processor id which spans from `0 - Nproc-1`. n is the number of vertices to follow
 
 ## AttractFile
+The attractors are described as vertical lines. The file format is
+```
+X1 Y1 T1 B1
+X2 Y2 T2 B2
+.  .  .  .
+.  .  .  .
+```
+where X Y are the horizontal coordinates and T and B is the start and end of the line. This is used for well type attractors where T and B corresponds to the top and bottom of the screen length respectively
 
