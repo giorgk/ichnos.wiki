@@ -43,6 +43,13 @@ Since Ichnos  was developed with groundwater flow fields in mind, it is assumed 
 The vertical boundaries are defined as top and bottom 2D functions.
 
 Requires the following options
-- **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described here 
+- **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline)
+- **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
+- **TopRadius**: The search radius for the top elevation function. The top and bottom elevation functions are defined by a cloud of 2D points. To calculate the top or bottom elevation Ichnos finds all the points of the cloud within the search radius and performs inverse distance weighted interpolation.
+- **TopPower**: Is the power of the IDW interpolation. The default value of 3 is a good choice. The higher values the closer to nearest neighbor the interpolation will be. Yet, lower values are not recommended.
+- **BottomFile**: This is identical to the **TopFile** option. However it is possible to leave this blank if both top and bottom functions are defined on the same cloud points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
+- ** BottomRadius**: same as **TopRadius** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
+- ** BottomPower**: same as **TopPower** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
+ 
 
 
