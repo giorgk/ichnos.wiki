@@ -19,10 +19,30 @@ The file is divided into several sections. The sections can be listed in any ord
 ```
 [sectionName]
 ```
+Lines that start with `#` are ignored and can be used for comments.
+
 ## Section Velocity
 The Velocity section contains the following options
-- Type. Defines the velocity type. It must be a keyword from the following
+- **Type**: Defines the velocity type. It must be a keyword from the following:
+    * __STEADY__ Set this for steady state velocity fields
+    * __TRANS__ This is used for transient state velocity fields (Coming very soon...)
+    * __STOCH__ This is a used for stochastic velocity type (Experimental)
+- **ConfigFile**: This the velocity configuration file. Similarly to the main configuration file it is recommended to use the extension *.ini 
 
-|Keyword|Description|
-|STEADY| Set this for steady state velocity fields |
+The section should look like the following:
+```
+[Velocity]
+Type = STEADY
+ConfigFile = path\to\velocityConfig.ini
+```
+
+## Section Domain
+This section sets options about the domain of the flow field
+
+Since Ichnos  was developed with groundwater flow fields in mind, it is assumed that the flow domains are defined by a horizontal polygon along x and y.
+The vertical boundaries are defined as top and bottom 2D functions.
+
+Requires the following options
+- **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described here 
+
 
