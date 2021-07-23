@@ -1,4 +1,4 @@
-Home
+[Home](https://github.com/giorgk/ichnos/wiki)
 
 Examples
 
