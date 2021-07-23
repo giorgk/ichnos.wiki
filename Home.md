@@ -13,7 +13,7 @@ The following is a list of input arguments that Ichnos understands.
 
 # Configuration options
 The configuration options are defined in an ASCII file. 
-While any extension works fine it is recommended to use the extension *.ini because the configuration file uses the ini format and most editor know how to display the files in a readable format.
+While any extension works fine it is recommended to use the extension *.ini because the configuration file uses the *.ini format and most editors know how to display the files in a readable format.
 
 The file is divided into several sections. The sections can be listed in any order. To set a section use the following format
 ```
