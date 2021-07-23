@@ -79,3 +79,22 @@ X2 Y2 T2 B2
 ```
 where X Y are the horizontal coordinates and T and B is the start and end of the line. This is used for well type attractors where T and B corresponds to the top and bottom of the screen length respectively
 
+# InputOutput
+## ParticleFile
+The format of the particle file is the following
+```
+Eid Sid X Y Z
+.   .   . . .
+```
+where `Eid` is the entity id, `Sid` is the streamline id, `x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. For example all particles release from a certain elevation or subregion can have the same id. The Sid is a unique number within the Eid group. Therefore during particle tracking the pair Eid-Sid must define a single particle. If not the algorithm will never be able to catch it and the results will be weird.
+
+## WellFile
+The well file has the following format:
+```
+Npart Nppl rad
+Eid X Y T B
+.   . . . .
+```
+where the first line consist of three parameters. `Npart` is the number of particles to release per well, `Nppl` is the number of particles per layer and `rad` is the distance from the well where the particles will be released. It is assumed that each well is a different entity and the streamline ids Sid will span from `0 - Npart-1` 
+```
+  
