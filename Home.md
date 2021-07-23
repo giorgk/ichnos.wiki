@@ -45,8 +45,8 @@ The vertical boundaries are defined as top and bottom 2D functions.
 Requires the following options
 - **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline)
 - **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
-- **TopRadius**: The search radius for the top elevation function. The top and bottom elevation functions are defined by a cloud of 2D points. To calculate the top or bottom elevation Ichnos finds all the points of the cloud within the search radius and performs inverse distance weighted interpolation.
-- **TopPower**: Is the power of the IDW interpolation. The default value of 3 is a good choice. The higher values the closer to nearest neighbor the interpolation will be. Yet, lower values are not recommended.
+- **TopRadius**: The search radius for the top elevation function. The top and bottom elevation functions are defined as a cloud of 2D points. To calculate the top or bottom elevation, Ichnos finds all the points of the cloud within the search radius and performs inverse distance weighted interpolation.
+- **TopPower**: Is the power of the IDW interpolation. The default value of 3 is a good choice. The higher the power is, the closer to nearest neighbor the interpolation will be. Yet, lower values are not recommended.
 - **BottomFile**: This is identical to the **TopFile** option. However it is possible to leave this blank if both top and bottom functions are defined on the same cloud points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
 - **BottomRadius**: same as **TopRadius** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
 - **BottomPower**: same as **TopPower** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
@@ -90,8 +90,61 @@ Direction = 0
 StepSize = 50
 minExitStepSize = 0.2
 ```
+## AdaptStep
+This is a list of parameters to further configure the step size when the adaptive method RK45 is selected. These are all ignored for the other methods
 
+- **UpdateStepSize**: 
+- **MaxStepSize**: This is the maximum step size. Even if the error is very small the step will never get greater than this
+- **MinStepSize**: This is the minimum step size. Even if the error is greater than the tolerance the step will not get any smaller. If the error is greater than tolerance and the step size is already minimum the algorithm will print a warning and continue by accepting the new point regardless of the error.
+- **increasRatechange** When the error is small and the step size can increase this is the maximum allowable increase (DOUBLE CHECK THAT)
+- **limitUpperDecreaseStep** 
+- **Tolerance** If the error is less than the tolerance the step size increases. If the error is higher than the tolerance the step size decreases
 
+The section should look like the following:
+```
+[AdaptStep]
+UpdateStepSize = 1
+MaxStepSize = 15
+MinStepSize = 0.1
+increasRatechange = 1.5
+limitUpperDecreaseStep = 0.75
+Tolerance = 0.1
+```
+
+## StoppingCriteria
+The following is a list of stopping criteria to avoid the algorithm run forever if the particles are stuck somewhere for example
+- **MaxIterationsPerStreamline**: Maximum number of step per streamline
+- **MaxProcessorExchanges**: Maximum number of times a particle is allowed to change processors
+- **AgeLimit**:If the particle exceed this limit stop particle tracking. Negative means no limit
+- **Stuckiter**: Every time step the code calculates the bounding box of the streamline. The bounding box should always expand. If for a consecutive number of iterations there is no expansion of the bounding box the particle tracking stops.
+
+The section should look like the following:
+```
+[StoppingCriteria]
+MaxIterationsPerStreamline = 1000
+MaxProcessorExchanges = 50
+AgeLimit = 100
+Stuckiter = 10
+```  
+
+## InputOutput
+This is a list of options that define the input particles and the output files
+
+- **PartilceFile**: A file with the initial position of the particles. The format is described here
+- **WellFile**: Instead of setting the particles we can set the locations of the well screen and let the code generate the initial particle locations around the well screen. The format of the file is described here
+- **OutputFile**: This is a prefix for the output files
+- **ParticlesInParallel**: Lets suppose that you want to run 1 million particles. Running them at once will produce a huge output file. Instead one can set how many particles to run simultaneously (in practice this is not simultaneously) and print one output file for a group of N particles.
+- **GatherOneFile** 
+
+The section should look like the following:
+```
+[InputOutput]
+PartilceFile = path\to\particles.ich
+WellFile = path\to\wells.ich
+OutputFile = path\to\out_prefix_
+ParticlesInParallel = 5000
+GatherOneFile = 0
+```
  
 
 
