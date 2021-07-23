@@ -130,8 +130,8 @@ Stuckiter = 10
 ## InputOutput
 This is a list of options that define the input particles and the output files
 
-- **PartilceFile**: A file with the initial position of the particles. The format is described here
-- **WellFile**: Instead of setting the particles we can set the locations of the well screen and let the code generate the initial particle locations around the well screen. The format of the file is described here
+- **PartilceFile**: A file with the initial position of the particles. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#particlefile)
+- **WellFile**: Instead of setting the particles we can set the locations of the well screen and let the code generate the initial particle locations around the well screen. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#wellfile)
 - **OutputFile**: This is a prefix for the output files
 - **ParticlesInParallel**: Lets suppose that you want to run 1 million particles. Running them at once will produce a huge output file. Instead one can set how many particles to run simultaneously (in practice this is not simultaneously) and print one output file for a group of N particles.
 - **GatherOneFile** 
