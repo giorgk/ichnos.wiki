@@ -12,7 +12,7 @@ Yet by default the velocity is not printed. To print the velocity field you need
 ## Domain configuration
 
 ### Domain outline
-For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain.
+For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain It has also been re-projected to 3310.
 
 First we read the shapefile and split the polygon because the outline consists of several rings
 ```
@@ -60,6 +60,24 @@ fid = fopen('c2vsim_TopBottom.ich','w');
 fprintf(fid, '%.3f %.3f %.4f %.4f\n', [X_3310 Y_3310 TopElev Bottom_elev]');
 fclose(fid);
 ```
+
+### Processors polygons
+* Single processor
+If the simulation is carried out on a single processor then the processor polys can be defined as the bounding box of the outline.
+Just to avoid any potential situation where points may lay on the lines we offset the polygon by some amount. It's not important how much
+```
+offset = 1000;
+proc_poly = [min(Xs{1,1}) - offset min(Ys{1,1}) - offset; ...
+             min(Xs{1,1}) - offset max(Ys{1,1}) + offset; ...
+             max(Xs{1,1}) + offset max(Ys{1,1}) + offset; ...
+             max(Xs{1,1}) + offset min(Ys{1,1}) - offset];
+fid = fopen('c2vsim_Single_proc_poly.ich', 'w');
+fprintf(fid, '%d\n', 1);
+fprintf(fid, '%d %d\n', [0 size(proc_poly,1)]);
+fprintf(fid, '%.2f %.2f\n', proc_poly');
+fclose(fid);
+```
+ 
 
 # CVHM
 
