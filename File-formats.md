@@ -96,5 +96,25 @@ Eid X Y T B
 .   . . . .
 ```
 where the first line consist of three parameters. `Npart` is the number of particles to release per well, `Nppl` is the number of particles per layer and `rad` is the distance from the well where the particles will be released. It is assumed that each well is a different entity and the streamline ids Sid will span from `0 - Npart-1` 
+
+
+# Velocity
+## Steady state
+The format of the steady state velocity file is relatively simple as follows
 ```
-  
+X Y Z PROC VX VY VZ CONST DIAM RATIO
+```
+where:
+ 
+`X Y Z`: are the coordinates of the point
+
+`PROC`: is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However each processor should be aware if actually owns the point or not.
+
+`VX VY VZ`: are the components of the velocity.
+
+`CONST`: This is not used but has to be present. Just put 0 for all points.  If the files are prepared with the [redist](https://github.com/giorgk/redist) then this is the original processor id which does not affect the simulation anyway.
+
+`DIAM`: In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
+
+`RATIO`: Is the ratio between DIAM and the average thickness of the element.
+
