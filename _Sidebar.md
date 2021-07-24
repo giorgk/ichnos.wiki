@@ -1,4 +1,6 @@
 [Home](https://github.com/giorgk/ichnos/wiki)
+* [Model Config](https://github.com/giorgk/ichnos/wiki#model-configuration-file)
+* [Velocity Config](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file)
 
 Examples
 
