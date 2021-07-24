@@ -186,6 +186,7 @@ The section should look like the following:
 ```
 [Porosity]
 Value = 0.1
+```
 
 ### General
 These are few general options
