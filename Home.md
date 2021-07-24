@@ -15,7 +15,7 @@ The following is a list of input arguments that Ichnos understands.
 The configuration files are ASCII files. 
 While any extension works, it is recommended to use the extension *.ini because the configuration file uses the *.ini format and most editors know how to display the files in a readable format.
 
-There are two important configuration files. The [model configuration file]() which sets the parameters for the particle tracking options the domain the input output files etc. The second file is the [velocity configuration file]() which sets all the information to describe the velocity field.
+There are two important configuration files. The [model configuration file](https://github.com/giorgk/ichnos/wiki#model-configuration-file) which sets the parameters for the particle tracking options the domain the input output files etc. The second file is the [velocity configuration file](https://github.com/giorgk/ichnos/wiki/Home/_edit#velocity-configuration-file) which sets all the information to describe the velocity field.
 
 # Model Configuration file
 The file is divided into several sections. The sections can be listed in any order. To set a section use the following format
@@ -149,5 +149,51 @@ ParticlesInParallel = 5000
 GatherOneFile = 0
 ```
  
+# Velocity configuration file
+The velocity configuration file depends on the type of the velocity.
 
+Similar to the model configuration file this file is split into sections
+
+## Steady State
+### Velocity
+The first 3 options define the name of the file that the velocity is printed. The velocity files should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file is given [here]()
+- **Prefix**: This is the prefix of the velocity files. It can also be the full path if the files leave in a different folder. The prefix in the above examples are `examp1_v2_new_` and `example1__` respectively.
+- **LeadingZeros**: The second part of the velocity name is the processor id. For single processor simulations this should be always 0. This parameter controls the length of the number. For the examples above this should be set to 4 and 3 respectively.
+- **Suffix**: This is the extension of the file. It can be anything .txt, .dat, .vel, .ich etc.
+- **Multiplier**: The velocities will be multiplied by this value before they are used. Sometimes codes multiply the groundwater velocity with large numbers to increase the precision. This multiplier can be used to reverse that. For example if the velocity is 0.00004335701, then one need to store 12 digits. if we multiply this by 100000 the number will be 4.335701 where we have the same precision with less digits to store in the ASCII files.
+- **Scale**:
+- **Power**: The velocities are defined as a cloud of 3D points. This parameter is the power of [IDW](https://en.wikipedia.org/wiki/Inverse_distance_weighting).
+- **InitDiameter**: This is the search radius of the IDW interpolation. However during particle tracking this changes depending on the density of velocity points found around the particle. The algorithm needs a starting value. This value should be set so that even in the coarser areas at least 3-4 velocity points can be found.
+- **InitRatio**:
+
+The section should look like the following:
+```
+[Velocity]
+Prefix = path\to\Vel_05_15_new_
+LeadingZeros = 4
+Suffix = .ich
+Multiplier = 1
+Scale = 1
+Power = 3
+InitDiameter = 3000
+InitRatio = 70
+```
+### Porosity
+At the moment the porosity can be set as a scalar.
+- **Value**: A scaler value. 
+
+The section should look like the following:
+```
+[Porosity]
+Value = 0.1
+
+### General
+These are few general options
+- **OwnerThreshold**: In multi processor simulation it is possible that a particle is moving in some overlapping areas between the processors. This parameter is a percent indicating when the running processor should stop tracing the particle. If the processor owns the particle with a percent less that OwnerThreshold then the tracing will stop for the processor and will resume to the next processor during the next particle exchange. It good idea to avoid frequent exchanges. So its better to use values less than 0.5.
+- **Threshold**:
+- **FrequencyStat**: every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields.
+- **Nsteps**:
+
+
+## Transient State
 
