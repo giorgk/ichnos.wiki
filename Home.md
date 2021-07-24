@@ -194,6 +194,16 @@ These are few general options
 - **FrequencyStat**: every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields.
 - **Nsteps**:
 
+The section should look like the following:
+```
+[General]
+OwnerThreshold = 0.15
+Threshold = 0.001
+FrequencyStat = 1000
+Nsteps = 4
+```
+
+
 
 ## Transient State
 
