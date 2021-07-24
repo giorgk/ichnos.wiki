@@ -11,10 +11,13 @@ The following is a list of input arguments that Ichnos understands.
 * -n `Nproc`: This is required during the gather mode. `Nproc` is the number of processors used in particle tracking. 
 * -i `Niter` : This is required during the gather mode. `Niter` is the number of iterations.
 
-# Configuration options
-The configuration options are defined in an ASCII file. 
-While any extension works fine it is recommended to use the extension *.ini because the configuration file uses the *.ini format and most editors know how to display the files in a readable format.
+# Configuration files
+The configuration files are ASCII files. 
+While any extension works, it is recommended to use the extension *.ini because the configuration file uses the *.ini format and most editors know how to display the files in a readable format.
 
+There are two important configuration files. The [model configuration file]() which sets the parameters for the particle tracking options the domain the input output files etc. The second file is the [velocity configuration file]() which sets all the information to describe the velocity field.
+
+# Model Configuration file
 The file is divided into several sections. The sections can be listed in any order. To set a section use the following format
 ```
 [sectionName]
