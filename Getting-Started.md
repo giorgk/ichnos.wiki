@@ -32,8 +32,34 @@ fclose(fid);
 ```
 
 ### Top - Bottom function
- 
+Since the top and bottom elevation is defined on the same XY nodes we will write one file with both elevations.
 
+In the following snippets we use functions from [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
+
+First read the Nodes where the elevation is set. 
+```
+c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
+ND = readIWFM_Nodes(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Nodes.dat'));
+```
+The coordinates of the original file are in the EPSG:26910. Here we convert them to EPSG:3310.
+```
+[lat,lon] = projinv(projcrs(26910),ND(:,1), ND(:,2));
+[X_3310, Y_3310] = projfwd(projcrs(3310),lat, lon);
+```
+
+Read the Elevation data. Note that the elevation data are in feet so we convert them to meters
+```
+Strat = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Stratigraphy.dat'), size(ND,1), 105);
+TopElev = Strat(:,2) * 0.3048; 
+Bottom_elev = (Strat(:,2) - sum(Strat(:,3:end),2)) * 0.3048;
+```
+
+Last write both top and bottom elevation in one file
+```
+fid = fopen('c2vsim_TopBottom.ich','w');
+fprintf(fid, '%.3f %.3f %.4f %.4f\n', [X_3310 Y_3310 TopElev Bottom_elev]');
+fclose(fid);
+```
 
 # CVHM
 
