@@ -120,3 +120,47 @@ where:
 
 `RATIO`: Is the ratio between DIAM and the average thickness of the element.
 
+# Output file
+The main output file contains the streamline trajectories. The output file name has the following convention
+```
+prefix_ireal_####_iter_####_proc_0000.traj 
+```
+where
+* `prefix`: is the `OutputFile` option under the section `InputOutput`. 
+
+* `_ireal_####`: For non stochastic runs this is always _ireal_0000. Otherwise the number indicates the realization number. 
+* _iter_####`: Is the iteration number. This is always 0 if the total number of particles is lower than `ParticlesInParallel` of the  `InputOutput` section. Otherwise the particles will be printed into several files. The number of iterations depends on the number of total particles and the `ParticlesInParallel` option.
+* `_iproc_####`: is the processor id. For single processor simulations this is always `0000`
+
+The format of the file is the following.
+```
+pid Eid Sid X Y Z VX VY VZ
+:
+-9 Eid Sid EXIT_REASON
+```
+where
+* pid: is the particle id that coincides wit hthe number of steps
+* Eid: is the Entity id
+* Sid: is the streamline id
+* X, Y Z: are the coordinates of the particle's position at pid step
+* VX, VY VZ: are the components of the particle's Velocity at pid step
+
+The `-9` pid denotes that this line holds information about the reason the particle terminated.
+
+This is a list of reasons to terminate the tracing
+* CHANGE_PROCESSOR: The tracing will continue to another processor
+* EXIT_TOP: The particle exits from the top boundary of the domain
+* EXIT_BOTTOM: The particle exits from the bottom boundary of the domain
+* EXIT_SIDE: The particle exits from the lateral boundaries of the domain
+* INIT_OUT: The initial particle position was outside the domain
+* STUCK: The particle stuck in the flow field
+* NO_EXIT: That's weird isn't it?
+* MAX_INNER_ITER: The number of steps in the streamline exceed the limit
+* FIRST_POINT_GHOST: The initial particle position was inside the domain but not inside this processor
+* FAR_AWAY: For some reason the particle was found during the particle tracking far away the domain.
+* MAX_AGE: The particle stopped because the age reached  the age limit
+* ATTRACT: The particle was captured by an attract point
+* NO_REASON: The particle stopped just because it could
+
+
+  
