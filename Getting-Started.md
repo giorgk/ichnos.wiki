@@ -203,8 +203,9 @@ particleData = [particleData; ...
 Print the particles to a file.
 ```
 fid = fopen('CV_particles.ich','w');
+fprintf(fid, '# Test particle file\n');
+fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
-fclose(fid);
 ```
 
 
