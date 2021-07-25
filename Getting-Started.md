@@ -213,6 +213,7 @@ To read the results in matlab you can use one of the functions of [gwtools](http
 S = readICHNOStraj('c2vsim_out01__ireal_0000_iter_0000_proc_0000.traj');
 ```
 
+<img src="img/c2vsim_out01.png" alt="URFs for well 4" width="300"/>
  
 
 
