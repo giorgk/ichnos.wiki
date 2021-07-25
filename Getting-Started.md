@@ -178,6 +178,37 @@ fprintf(fid, '%.3f %.3f %.3f %d %.5f %.5f %.5f 0 %.2f %.2f\n', VEL_DATA');
 fclose(fid);
 ```
 
+Next we will generate a few particles to trace within the steady state field. Typically the locations of the particles depend on the study. For the purpose of this tutorial we will manually select 20 locations in x and y
+```
+plot(c2vsim_outline.X, c2vsim_outline.Y)
+particles_locations = ginput(20);
+```
+Calculate the top elevation at these locations
+```
+Ftop = scatteredInterpolant(X_3310, Y_3310, TopElev, 'linear');
+pTop = Ftop(particles_locations(:,1),particles_locations(:,2));
+```
+
+In each location we will release 4 particles with 10 m apart in the vertical direction. As you can see the particles are grouped in 4 entities with ids 10, 20, 30, 40. Within each entity the streamline ids span from 1-20.  
+```
+particleData = [ ...
+    10*ones(length(pTop),1) (1:length(pTop))' particles_locations pTop - 10];
+particleData = [particleData; ...
+    20*ones(length(pTop),1) (1:length(pTop))' particles_locations pTop - 20];
+particleData = [particleData; ...
+    30*ones(length(pTop),1) (1:length(pTop))' particles_locations pTop - 30];
+particleData = [particleData; ...
+    40*ones(length(pTop),1) (1:length(pTop))' particles_locations pTop - 40];
+```
+
+Print the particles to a file.
+```
+fid = fopen('CV_particles.ich','w');
+fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
+fclose(fid);
+```
+
+
  
 
 
