@@ -11,6 +11,7 @@ The following is a list of input arguments that Ichnos understands.
 * -n `Nproc`: This is required during the gather mode. `Nproc` is the number of processors used in particle tracking. 
 * -i `Niter` : This is required during the gather mode. `Niter` is the number of iterations.
 
+
 # Configuration files
 The configuration files are ASCII files. 
 While any extension works, it is recommended to use the extension *.ini because the configuration file uses the *.ini format and most editors know how to display the files in a readable format.
