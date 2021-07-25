@@ -212,7 +212,17 @@ To read the results in matlab you can use one of the functions of [gwtools](http
 ```
 S = readICHNOStraj('c2vsim_out01__ireal_0000_iter_0000_proc_0000.traj');
 ```
-
+The following snippet plots the streamlines.
+```
+clf
+hold on
+for ii = 1:length(S)
+    plot3(S(ii,1).p(:,1), S(ii,1).p(:,2), S(ii,1).p(:,3),'-')
+end
+plot(c2vsim_outline.X, c2vsim_outline.Y, 'linewidth',2)
+axis equal
+axis off
+```
 <img src="img/c2vsim_out01.png" alt="URFs for well 4" width="300"/>
  
 
