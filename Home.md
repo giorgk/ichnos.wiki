@@ -24,6 +24,8 @@ The file is divided into several sections. The sections can be listed in any ord
 ```
 Lines that start with `#` are ignored and can be used for comments.
 
+_Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, the options that take scalar values but they are not required, they should either not be listed at all or if they are listed should have dummy values._
+
 ## Section Velocity
 The Velocity section contains the following options
 - **Type**: Defines the velocity type. It must be a keyword from the following:
