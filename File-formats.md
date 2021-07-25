@@ -88,6 +88,8 @@ Eid Sid X Y Z
 ```
 where `Eid` is the entity id, `Sid` is the streamline id, `x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. For example all particles release from a certain elevation or subregion can have the same id. The Sid is a unique number within the Eid group. Therefore during particle tracking the pair Eid-Sid must define a single particle. If not the algorithm will never be able to catch it and the results will be weird.
 
+Lines that start with `#` are comments. Empty lines are not allowed.
+
 ## WellFile
 The well file has the following format:
 ```
