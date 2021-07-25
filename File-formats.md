@@ -148,19 +148,19 @@ where
 The `-9` pid denotes that this line holds information about the reason the particle terminated.
 
 This is a list of reasons to terminate the tracing
-* CHANGE_PROCESSOR: The tracing will continue to another processor
-* EXIT_TOP: The particle exits from the top boundary of the domain
-* EXIT_BOTTOM: The particle exits from the bottom boundary of the domain
-* EXIT_SIDE: The particle exits from the lateral boundaries of the domain
-* INIT_OUT: The initial particle position was outside the domain
-* STUCK: The particle stuck in the flow field
-* NO_EXIT: That's weird isn't it?
-* MAX_INNER_ITER: The number of steps in the streamline exceed the limit
-* FIRST_POINT_GHOST: The initial particle position was inside the domain but not inside this processor
-* FAR_AWAY: For some reason the particle was found during the particle tracking far away the domain.
-* MAX_AGE: The particle stopped because the age reached  the age limit
-* ATTRACT: The particle was captured by an attract point
-* NO_REASON: The particle stopped just because it could
+* **CHANGE_PROCESSOR**: The tracing will continue to another processor
+* **EXIT_TOP**: The particle exits from the top boundary of the domain
+* **EXIT_BOTTOM**: The particle exits from the bottom boundary of the domain
+* **EXIT_SIDE**: The particle exits from the lateral boundaries of the domain
+* **INIT_OUT**: The initial particle position was outside the domain
+* **STUCK**: The particle stuck in the flow field
+* **NO_EXIT**: That's weird isn't it?
+* **MAX_INNER_ITER**: The number of steps in the streamline exceed the limit
+* **FIRST_POINT_GHOST**: The initial particle position was inside the domain but not inside this processor
+* **FAR_AWAY**: For some reason the particle was found during the particle tracking far away the domain.
+* **MAX_AGE**: The particle stopped because the age reached  the age limit
+* **ATTRACT**: The particle was captured by an attract point
+* **NO_REASON**: The particle stopped just because it could
 
 
   
