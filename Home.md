@@ -79,7 +79,7 @@ The step configuration options are the following:
     - RK2: 2nd order Runge-Kutta. Requires 2 velocity calculations per step.
     - RK4:  4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time consuming but the step can be a bit larger.
     - RK45: Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Can adapt the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameter to configure.
-- **Direction**: Defines the direction of tracking 0 is backward and 1 is forward.
+- **Direction**: Defines the direction of tracing.  negative values indicate backward tracing and positive values (including 0) indicate forward particle tracking.
 - **StepSize**: The length of the step size. In case of RK45 this is only the initial step.
 - **minExitStepSize** When the particles are about to exit the domain its a good practice to reduce the step. This is particularly important for the RK45 where the step can get quite large. This set the maximum step size if the particle is about to leave the domain. For easier control this is defined as percent of the StepSize parameter.
 
