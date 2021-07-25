@@ -55,8 +55,6 @@ Requires the following options
 - **BottomPower**: same as **TopPower** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
 - **ProcessorPolys**: If more that one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
 - **ExpandedPolys**: If more that one processor is used for the simulation this file describes extended boundaries. These are essentially the ProcessorPolys expanded by a buffer distance which allows the particles to change processors more smoothly. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
-- **AttractFile**: If we want the particles to stop near some features of the domain such as wells we can define a list of attractors which have the property to attract the particles and terminate their paths. Currently only wells can be defined as attractors. The format for the attractors file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#attractfile). This should be left black if no attractors are needed.
-- **AttractRadius**: If the particle approach any attractor closer that this distance it will terminate particle tracing.
 
 The section should look like the following:
 ```
@@ -70,8 +68,6 @@ BottomRadius = 500
 BottomPower = 3
 ProcessorPolys = path\to\proc_subdomains.ich
 ExpandedPolys = path\to\exp_subdomains.ich
-AttractFile = path\to\atractfile.ich
-AttractRadius = 30
 ```
 
 ## StepConfig
@@ -120,6 +116,8 @@ The following is a list of stopping criteria to avoid the algorithm run forever 
 - **MaxProcessorExchanges**: Maximum number of times a particle is allowed to change processors
 - **AgeLimit**:If the particle exceed this limit stop particle tracking. Negative means no limit
 - **Stuckiter**: Every time step the code calculates the bounding box of the streamline. The bounding box should always expand. If for a consecutive number of iterations there is no expansion of the bounding box the particle tracking stops.
+- **AttractFile**: If we want the particles to stop near some features of the domain such as wells we can define a list of attractors which have the property to attract the particles and terminate their paths. Currently only wells can be defined as attractors. The format for the attractors file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#attractfile). This should be left black if no attractors are needed.
+- **AttractRadius**: If the particle approach any attractor closer that this distance it will terminate particle tracing.
 
 The section should look like the following:
 ```
@@ -128,6 +126,8 @@ MaxIterationsPerStreamline = 1000
 MaxProcessorExchanges = 50
 AgeLimit = 100
 Stuckiter = 10
+AttractFile = path\to\atractfile.ich
+AttractRadius = 30
 ```  
 
 ## InputOutput
