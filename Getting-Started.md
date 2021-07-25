@@ -1,4 +1,3 @@
-# Getting Started
 The following is a guide on how to prepare the input files and how to read the results.
 
 In the following examples we use matlab for processing the files  
