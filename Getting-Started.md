@@ -208,6 +208,10 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
 ```
 
+To read the results in matlab you can use one of the functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
+```
+S = readICHNOStraj('c2vsim_out01__ireal_0000_iter_0000_proc_0000.traj');
+```
 
  
 
