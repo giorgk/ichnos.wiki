@@ -160,7 +160,7 @@ Similar to the model configuration file this file is split into sections
 ## Steady State
 ### Velocity
 The first 3 options define the name of the file that the velocity is printed. The velocity files should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
-- **Prefix**: This is the prefix of the velocity files. It can also be the full path if the files leave in a different folder. The prefix in the above examples are `examp1_v2_new_` and `example1__` respectively.
+- **Prefix**: This is the prefix of the velocity files. It can also be the full path if the files lives in a different folder. The prefix in the above examples are `examp1_v2_new_` and `example1__` respectively.
 - **LeadingZeros**: The second part of the velocity name is the processor id. For single processor simulations this should be always 0. This parameter controls the length of the number. For the examples above this should be set to 4 and 3 respectively.
 - **Suffix**: This is the extension of the file. It can be anything .txt, .dat, .vel, .ich etc.
 - **Multiplier**: The velocities will be multiplied by this value before they are used. Sometimes codes multiply the groundwater velocity with large numbers to increase the precision. This multiplier can be used to reverse that. For example if the velocity is 0.00004335701, then one need to store 12 digits. if we multiply this by 100000 the number will be 4.335701 where we have the same precision with less digits to store in the ASCII files.
