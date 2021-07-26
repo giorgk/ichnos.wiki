@@ -22,7 +22,7 @@ where `n1 n2` etc is the number of vertices of the polygon to follow and INOUT i
 Then n lines follow with the X and Y coordinates.
 
 This pattern is repeated for all the polygons that the outline consist of.
-** It is recommended to keep the outline as simple as possible**.      
+**It is highly recommended to keep the outline as simple as possible**.      
 
 ## Top and Bottom
 The top and bottom function are cloud of points. It is possible to define top and bottom as separate functions or as one function
