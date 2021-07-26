@@ -27,7 +27,7 @@ This pattern is repeated for all the polygons that the outline consist of.
 ## Top and Bottom
 The top and bottom function are cloud of points. It is possible to define top and bottom as separate functions or as one function
 
-If top and bottom are separate function the two files are needed with the following format
+If top and bottom are separate functions the two files are needed with the following format
 ```
 X1 Y1 V1
 X2 Y2 V2
@@ -36,14 +36,14 @@ X2 Y2 V2
 ```
 where X and Y are the coordinates of the cloud points and V is the elevation value.
 
-If top and bottom is defined on the same file the only one file is needed with the following format
+If top and bottom is defined on the same file then only one file is needed with the following format
 ```
 X1 Y1 T1 B1
 X2 Y2 T2 B2
 .  .  .  .
 .  .  .  .
 ```
-where T is the top and B the bottom elevation defined on point (X,Y). In that case Bottom options should left blank.
+where T is the top and B the bottom elevation defined on point (X,Y). In that case Bottom options should be omitted.
 
 The second option is more efficient.
 
@@ -66,8 +66,8 @@ Xn2 Yn2
 . .
 . .
 ```
-where `Nproc` is the number of processors to use in the simulation
-ID is the processor id which spans from `0 - Nproc-1`. n is the number of vertices to follow
+where `Nproc` is the number of processors to use in the simulation,
+`ID` is the processor id which spans from `0 - Nproc-1`. `n` is the number of vertices to follow
 
 ## AttractFile
 The attractors are described as vertical lines. The file format is
@@ -77,7 +77,7 @@ X2 Y2 T2 B2
 .  .  .  .
 .  .  .  .
 ```
-where X Y are the horizontal coordinates and T and B is the start and end of the line. This is used for well type attractors where T and B corresponds to the top and bottom of the screen length respectively
+where X Y are the horizontal coordinates and T and B is the start and end of the line. This is used for well type attractors where T and B corresponds to the top and bottom of the screen length respectively.
 
 # InputOutput
 ## ParticleFile
@@ -86,7 +86,7 @@ The format of the particle file is the following
 Eid Sid X Y Z
 .   .   . . .
 ```
-where `Eid` is the entity id, `Sid` is the streamline id, `x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. For example all particles release from a certain elevation or subregion can have the same id. The Sid is a unique number within the Eid group. Therefore during particle tracking the pair Eid-Sid must define a single particle. If not the algorithm will never be able to catch it and the results will be weird.
+where `Eid` is the entity id, `Sid` is the streamline id, `x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. For example all particles released from a certain elevation or subregion can have the same id. The `Sid` is a unique number within the `Eid` group. Therefore during particle tracking the pair `Eid-Sid` must define a single particle. If not the algorithm will never be able to catch it and the results will be weird.
 
 Lines that start with `#` are comments. Empty lines are not allowed.
 
@@ -97,7 +97,7 @@ Npart Nppl rad
 Eid X Y T B
 .   . . . .
 ```
-where the first line consist of three parameters. `Npart` is the number of particles to release per well, `Nppl` is the number of particles per layer and `rad` is the distance from the well where the particles will be released. It is assumed that each well is a different entity and the streamline ids Sid will span from `0 - Npart-1` 
+where the first line consist of three parameters. `Npart` is the number of particles to release per well, `Nppl` is the number of particles per layer and `rad` is the distance from the well where the particles will be released. It is assumed that each well is a different entity and the streamline's ids `Sid` will span from `0 - Npart-1` 
 
 
 # Velocity
@@ -129,7 +129,7 @@ where
 * `prefix`: is the `OutputFile` option under the section `InputOutput`. 
 
 * `_ireal_####`: For non stochastic runs this is always _ireal_0000. Otherwise the number indicates the realization number. 
-* _iter_####`: Is the iteration number. This is always 0 if the total number of particles is lower than `ParticlesInParallel` of the  `InputOutput` section. Otherwise the particles will be printed into several files. The number of iterations depends on the number of total particles and the `ParticlesInParallel` option.
+* `_iter_####`: Is the iteration number. This is always 0 if the total number of particles is lower than `ParticlesInParallel` of the  `InputOutput` section. Otherwise the particles will be printed into several files. The number of iterations depends on the number of total particles and the `ParticlesInParallel` option.
 * `_iproc_####`: is the processor id. For single processor simulations this is always `0000`
 
 The format of the file is the following.
@@ -139,11 +139,11 @@ pid Eid Sid X Y Z VX VY VZ
 -9 Eid Sid EXIT_REASON
 ```
 where
-* pid: is the particle id that coincides wit hthe number of steps
+* pid: is the particle id that coincides with the number of steps
 * Eid: is the Entity id
 * Sid: is the streamline id
-* X, Y Z: are the coordinates of the particle's position at pid step
-* VX, VY VZ: are the components of the particle's Velocity at pid step
+* X, Y, Z: are the coordinates of the particle's position at pid step
+* VX, VY, VZ: are the components of the particle's Velocity at pid step
 
 The `-9` pid denotes that this line holds information about the reason the particle terminated.
 
