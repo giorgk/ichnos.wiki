@@ -195,7 +195,7 @@ Value = 0.1
 These are few general options
 - **OwnerThreshold**: In multi processor simulation it is possible that a particle is moving in some overlapping areas between the processors. This parameter is a percent indicating when the running processor should stop tracing the particle. If the processor owns the particle with a percent less that OwnerThreshold then the tracing will stop for the processor and will resume to the next processor during the next particle exchange. It good idea to avoid frequent exchanges. So its better to use values less than 0.5.
 - **Threshold**: If the distance between the particle position and a point from the velocity cloud is closer than this threshold the IDW will assign the value of that point. If not it will perform IDW interpolation.
-- **FrequencyStat**: every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields.
+- **FrequencyStat**: every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields for debugging purposes.
 - **Nsteps**:
 
 The section should look like the following:
