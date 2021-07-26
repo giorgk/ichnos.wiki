@@ -54,8 +54,8 @@ Requires the following options
 - **TopRadius**: The search radius for the top elevation function. The top and bottom elevation functions are defined as a cloud of 2D points. To calculate the top or bottom elevation, Ichnos finds all the points of the cloud within the search radius and performs inverse distance weighted interpolation.
 - **TopPower**: Is the power of the IDW interpolation. The default value of 3 is a good choice. The higher the power is, the closer to nearest neighbor the interpolation will be. Yet, lower values are not recommended.
 - **BottomFile**: This is identical to the **TopFile** option. However it is possible to leave this blank if both top and bottom functions are defined on the same cloud points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
-- **BottomRadius**: same as **TopRadius** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
-- **BottomPower**: same as **TopPower** but for the bottom function. Leave blank if both top and bottom functions are defined on the same cloud points.
+- **BottomRadius**: same as **TopRadius** but for the bottom function. If both top and bottom functions are defined on the same cloud of points set the same value as TopRadius.
+- **BottomPower**: same as **TopPower** but for the bottom function. If both top and bottom functions are defined on the same cloud of points set the same value as TopPower.
 - **ProcessorPolys**: If more that one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
 - **ExpandedPolys**: If more that one processor is used for the simulation this file describes extended boundaries. These are essentially the ProcessorPolys expanded by a buffer distance which allows the particles to change processors more smoothly. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
 
