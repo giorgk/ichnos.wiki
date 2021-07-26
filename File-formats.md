@@ -1,6 +1,6 @@
 # Domain
 ## Outline
-The outline can be defined by a number of polygons. The polygons can describe areas inside or outside (e.g.) holes the domain.
+The outline can be defined by a number of polygons. The polygons can describe areas inside or outside (e.g.) holes of the domain.
 The format of the file is the following
 ```
 n1 INOUT
