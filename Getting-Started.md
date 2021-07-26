@@ -208,6 +208,12 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
 ```
 
+To run the code set up the two configuration files the [model](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config.ini) 
+and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). Then run the code as:
+```
+ichnos.exe -c c2vsim_config.ini
+``` 
+
 To read the results in matlab you can use one of the functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
 ```
 S = readICHNOStraj('c2vsim_out01__ireal_0000_iter_0000_proc_0000.traj');
