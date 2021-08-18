@@ -101,7 +101,7 @@ where the first line consist of three parameters. `Npart` is the number of parti
 
 
 # Velocity
-## Steady state
+## Steady state (This needs update)
 The format of the steady state velocity file is relatively simple as follows
 ```
 X Y Z PROC VX VY VZ CONST DIAM RATIO
@@ -119,6 +119,42 @@ where:
 `DIAM`: In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
 
 `RATIO`: Is the ratio between DIAM and the average thickness of the element.
+
+## Transient state
+In the transient state the velocity data are printed into 4 files.
+### XYZ file
+The name of this file should follow the naming convention `Prefix_XYZ_#####.ext` (see more [here](https://github.com/giorgk/ichnos/wiki#transient-state)).
+The format of the file is the following:
+```
+X Y Z PROC DIAM RATIO
+```
+See above for the variable explanations
+
+### VX, VY, VZ files
+The names of these files should follow the naming convention `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext`.
+
+Each file contains a 2D array where the rows correspond to the points of the XYZ file and the columns to the time steps. e.g:
+```
+V11 V12 V13 ...
+V21 V22 V23 ...
+```
+where `V11` is the velocity component of the point at the first row of XYZ file and the first time step.
+
+## Time step file
+The time step file is a sequence of time units. If the time units are days and the velocity field is based on a monthly simulation then the time step file will have the following format:
+```
+0
+31
+61
+92
+123
+151
+182
+.
+.
+.
+```
+
 
 # Output file
 The main output file contains the streamline trajectories. The output file name has the following convention
