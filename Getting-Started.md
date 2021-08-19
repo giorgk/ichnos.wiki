@@ -179,7 +179,8 @@ fid = fopen('c2vsim_SS_05_15_vel_000.ich','w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```
-
+## Initialize particle positions
+### Particle file
 Next we will generate a few particles to trace within the steady state field. Typically the locations of the particles depend on the study. For the purpose of this tutorial we will manually select 20 locations in x and y
 ```
 plot(c2vsim_outline.X, c2vsim_outline.Y)
@@ -210,7 +211,7 @@ fprintf(fid, '# Test particle file\n');
 fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
 ```
-
+### Well file
 In addition to single particles we will generate particles from hypothetical wells. 
 
 We will generate 3 wells with `Eid` {100, 200, 300} and top 10 m below the top function and 50 m screen length. Note that we specify the realese time to 8022 days. This well be ignored in the steady state. 
@@ -232,7 +233,7 @@ fprintf(fid, '# Eid X Y T B RT\n');
 fprintf(fid, '%d %.3f %.3f %.3f %.3f %.1f\n', well_data');
 ```
 
-
+## Run and post process
 To run the code set up the two configuration files the [model](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config.ini) 
 and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). 
 
@@ -270,6 +271,152 @@ In the next figure we focus on one of the locations where we release 4 streamlin
 
  <img src="img/img2.png" alt="Streamlines around well" width="500"/>
 
+ ## Transient state
+ In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will not use the entire CV area but a small part of it. This will reduce the size of the files and make the data loading a bit faster.
+
+### Set up subdomain
+The domain for the transient state simulation will be the intersection between the model outline and the polygon which is set below
+```
+dbg_domain = [-112418,-67904;-62745,-2063;-44444,-24010;-94118,-122195];
+simplify_threshold = 1000;
+[xx,yy] = reducem(Xs{1,1}', Ys{1,1}', simplify_threshold);
+poly1 = polyshape(xx, yy);
+poly2 = polyshape(dbg_domain(:,1), dbg_domain(:,2));
+polyout = intersect(poly1,poly2);
+plot(polyout)
+hold on
+plot(Xs{1,1}, Ys{1,1})
+```
+ <img src="img/c2vsim_subdomain.png" alt="Streamlines around well" width="200"/>
+
+ Print the domain to a file
+ ```
+fid = fopen('c2vsimFG_outlineDBG.ich' ,'w');
+fprintf(fid, '%d %d\n',[size(polyout.Vertices,1) 1]);
+fprintf(fid, '%.3f %.3f\n', polyout.Vertices');
+fclose(fid);
+ ```
+### Prepare velocity
+First read the velocity data
+```
+VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
+```
+Next convert the units from `ACFT/month` to `m^3/day`
+```
+days_per_month = eomday(VelOut.YMD(:,1), VelOut.YMD(:,2));
+Vx_m3_day = VelOut.VX;
+Vy_m3_day = VelOut.VY;
+Vz_m3_day = VelOut.VZ;
+for ii = 1:length(days_per_month)
+    Vx_m3_day(:,ii,:) = 1233.48 .* Vx_m3_day(:,ii,:) ./ days_per_month(ii);
+    Vy_m3_day(:,ii,:) = 1233.48 .* Vy_m3_day(:,ii,:) ./ days_per_month(ii);
+    Vz_m3_day(:,ii,:) = 1233.48 .* Vz_m3_day(:,ii,:) ./ days_per_month(ii);
+end
+```
+and then to `m/day`. Note that the code below uses data that have been calculated during the steady state preprocessing.
+```
+Vx_m_day = Vx_m3_day;
+Vy_m_day = Vy_m3_day;
+Vz_m_day = Vz_m3_day;
+for ii = 1:size(Vx_m_day,2)
+    for jj = 1:size(Vx_m_day,3)
+        Vx_m_day(:,ii,jj) = Vx_m_day(:,ii,jj) ./ (2.*av_dist.*av_thick(:,jj));
+        Vy_m_day(:,ii,jj) = Vy_m_day(:,ii,jj) ./ (2.*av_dist.*av_thick(:,jj));
+        Vz_m_day(:,ii,jj) = Vz_m_day(:,ii,jj) ./ elem_area;
+    end
+end
+```
+In transient state the data are printed in multiple files. We refer to the file that containts the coordinates of the velocity points as the `XYZ` file. The following code puts all the data we need in a 2D array
+```
+nvel_p = size(MSH_ELEV,1)*size(MSH_ELEV,2);
+XYZ_DATA = [...
+    repmat(BCX_3310,4,1) ... % X
+    repmat(BCY_3310,4,1) ... % X
+    reshape(MSH_ELEV, nvel_p, 1) ... % Z
+    zeros(nvel_p,1) ... % Proc ID
+    repmat(DIAM,4,1) ... % DIAM 
+    reshape(bsxfun(@rdivide, DIAM, av_thick), nvel_p, 1) ... % RATIO
+];
+```
+We repeat a similar step for hte velocities
+```
+VX_DATA = [];
+VY_DATA = [];
+VZ_DATA = [];
+for ii = 1:size(Vx_m_day,3)
+    VX_DATA = [VX_DATA; Vx_m_day(:,:,ii)];
+    VY_DATA = [VY_DATA; Vy_m_day(:,:,ii)];
+    VZ_DATA = [VZ_DATA; Vz_m_day(:,:,ii)];
+end
+```
+The next step is not nessecary if the simulation will use the entire CV domain and the one can proceed to writing the files. But for this example we will use a subdomain of the CV so we have to find the data that are inside the subdomain.
+```
+idx = find(inpolygon(XYZ_DATA(:,1),XYZ_DATA(:,2),dbg_domain(:,1), dbg_domain(:,2)));
+XYZ_DATA = XYZ_DATA(idx,:);
+VX_DATA = VX_DATA(idx,:);
+VY_DATA = VY_DATA(idx,:);
+VZ_DATA = VZ_DATA(idx,:);
+```
+Write the `XYZ` file
+```
+prefix = 'c2vsim_TR_DBG_';
+fid = fopen([prefix 'XYZ_000.ich'],'w');
+fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f\n', XYZ_DATA');
+fclose(fid);
+```
+and the velocity files
+```
+mult = 1000000;
+frmt = ['%.5f' repmat(' %.5f',1,size(VX_DATA,2)-1) '\n'];
+
+% VX
+fid = fopen([prefix 'VX_000.ich'],'w');
+fprintf(fid, frmt, mult*VX_DATA');
+fclose(fid);
+% VY
+fid = fopen([prefix 'VY_000.ich'],'w');
+fprintf(fid, frmt, mult*VY_DATA');
+fclose(fid);
+% VZ
+fid = fopen([prefix 'VZ_000.ich'],'w');
+fprintf(fid, frmt, mult*VZ_DATA');
+fclose(fid);
+```
+
+## Time step file
+The time step file for C2Vsim is:
+```
+TimeSteps = [0; cumsum(days_per_month(1:length(days_per_month)-1))];
+fid = fopen('c2vsim_STEP_monthly.ich','w');
+fprintf(fid, '%.0f\n', TimeSteps);
+fclose(fid);
+```
+### Prepare particles
+The following code hand picks some particle locations inside the sub domain and sets the elevation 30 m below the top function. 
+```
+plot(polyout)
+part_TR = ginput;
+part_TR(:,3) = Ftop(part_TR(:,1),part_TR(:,2)) - 30;
+```
+and we write the particles to a file
+```
+fid = fopen('CV_particlesTR.ich','w');
+fprintf(fid, '# Test particle file in transient velocity field\n');
+fprintf(fid, '# Transient tracking requires the location and the release time in the field\n');
+fprintf(fid, '# Eid Sid X Y Z Time\n');
+fprintf(fid, '#\n');
+fprintf(fid, '%d %d %.3f %.3f %.3f %.2f\n', [ones(size(part_TR,1),1) (1:size(part_TR,1))' part_TR 8022*ones(size(part_TR,1),1)]');
+fclose(fid);
+```
+In transient state we have to setup the release time. The above snippet sets the release time to 8022. In the `TimeSteps` variable we see that 8022 is between the `264 - 265` step which is between `SEP - OCT/1995`. Therefore these particles will be released the `OCT 17/1995`. (The `SEP 30/1995` is the 8005 day. `8022 - 8005 = 17`)  
+
+## Run the particle tracking
+In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact they are going to be so small that Euler method will give very accurate and smooth results. For the simulation the model input file is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).
+Among the step configuration parameters only the `nStepsTime = 2` is the one that controls the step. Essentially the code takes 2 steps within a time step.
+
+The following figure shows the streamlines using backward (red) and forward (blue) tracking, with an age limit of 10,000 days.
+
+ <img src="img/img3.png" alt="Streamlines around well" width="500"/>
 
 # CVHM
 
