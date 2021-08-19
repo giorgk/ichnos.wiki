@@ -83,28 +83,50 @@ where X Y are the horizontal coordinates and T and B is the start and end of the
 ## ParticleFile
 The format of the particle file is the following
 ```
-Eid Sid X Y Z
+Eid Sid X Y Z RT
 .   .   . . .
 ```
-where `Eid` is the entity id, `Sid` is the streamline id, `x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. For example all particles released from a certain elevation or subregion can have the same id. The `Sid` is a unique number within the `Eid` group. Therefore during particle tracking the pair `Eid-Sid` must define a single particle. If not the algorithm will never be able to catch it and the results will be weird.
+where
+
+`Eid` is the entity id 
+
+`Sid` is the streamline id
+
+`x, y, z` are the coordinates of the initial particle location. The entity id is a way to group particles. 
+
+`RT` is the release time. This is ignored for Steady state simulations.
+
+The combination of `Eid-Sid` must define a single particle. For example all particles released from a certain elevation or subregion can have the same entity id `Eid`. The `Sid` is a unique number within the `Eid` group. Therefore during particle tracking the pair `Eid-Sid` must unique. If not the algorithm will never be able to catch it and the results will be at least weird.
 
 Lines that start with `#` are comments. Empty lines are not allowed.
 
 ## WellFile
 The well file has the following format:
 ```
-Npart Nppl rad
-Eid X Y T B
+Npart Nlay rad
+Eid X Y T B RT
 .   . . . .
 ```
-where the first line consist of three parameters. `Npart` is the number of particles to release per well, `Nppl` is the number of particles per layer and `rad` is the distance from the well where the particles will be released. It is assumed that each well is a different entity and the streamline's ids `Sid` will span from `0 - Npart-1` 
+where the first line consist of three parameters. 
+
+`Npart` is the number of particles to release per well
+
+`Nlay` is the number of layers
+
+`rad` is the distance from the well where the particles will be released. 
+
+`Eid` is the entity id. It is assumed that each well is a different entity and the streamline's ids `Sid` will span from `0 - Npart-1`
+
+`X Y T B` are the coordinates of the well and the top and bottom elevation of the well screen.
+
+`RT` is the release time. In steady state this is ignored.
 
 
 # Velocity
-## Steady state (This needs update)
+## Steady state
 The format of the steady state velocity file is relatively simple as follows
 ```
-X Y Z PROC VX VY VZ CONST DIAM RATIO
+X Y Z PROC DIAM RATIO VX VY VZ 
 ```
 where:
  
@@ -112,13 +134,12 @@ where:
 
 `PROC`: is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However each processor should be aware if actually owns the point or not.
 
-`VX VY VZ`: are the components of the velocity.
-
-`CONST`: This is not used but has to be present. Just put 0 for all points.  If the files are prepared with the [redist](https://github.com/giorgk/redist) then this is the original processor id which does not affect the simulation anyway.
-
 `DIAM`: In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
 
 `RATIO`: Is the ratio between DIAM and the average thickness of the element.
+
+`VX VY VZ`: are the components of the velocity.
+
 
 ## Transient state
 In the transient state the velocity data are printed into 4 files.

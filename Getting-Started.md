@@ -1,11 +1,13 @@
 The following is a guide on how to prepare the input files and how to read the results.
 
-In the following examples we use matlab for processing the files  
+In the following examples we use matlab for processing the files. This guide assumes familiarity with matlab. In some cases we take advantage of the powerfull ways that data can be organized in structures. The matlab code is given without detailed explanation of the matlab commands.  
 
 # [C2VSim](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0)
 
+The following guide shows how to prepare the files first for a Steady state simulation and then for transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the groundsurface. This is obviously not true and one should consider a steady state representation of the water table instead for top.
+
 ## Setup C2VSim simulation
-The C2VSim can be downloaded from the link on the header. The download includes only the inputs and one need to run the model to create the outputs.
+The C2VSim can be downloaded from [here](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0). The download includes only the inputs and one need to run the model to create the outputs.
 Yet by default the velocity is not printed. To print the velocity field you need to set the filename under the parameter `VELOUTFL` under the main Groundwater input file. (For version 1 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`
 
 ## Domain configuration
@@ -31,11 +33,11 @@ fclose(fid);
 ```
 
 ### Top - Bottom function
-Since the top and bottom elevation is defined on the same XY nodes we will write one file with both elevations.
+Since the top and bottom elevations are both defined on the same XY nodes we will write one file with both elevations.
 
 In the following snippets we use functions from [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
 
-First read the Nodes where the elevation is set. 
+Read the Nodes where the elevation is set. 
 ```
 c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
 ND = readIWFM_Nodes(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Nodes.dat'));
@@ -53,7 +55,7 @@ TopElev = Strat(:,2) * 0.3048;
 Bottom_elev = (Strat(:,2) - sum(Strat(:,3:end),2)) * 0.3048;
 ```
 
-Last write both top and bottom elevation in one file
+Write both top and bottom elevation data in one file
 ```
 fid = fopen('c2vsim_TopBottom.ich','w');
 fprintf(fid, '%.3f %.3f %.4f %.4f\n', [X_3310 Y_3310 TopElev Bottom_elev]');
@@ -63,7 +65,7 @@ fclose(fid);
 ### Processors polygons
 * Single processor
 If the simulation is carried out on a single processor then the processor polys can be defined as the bounding box of the outline.
-Just to avoid any potential situation where points may lay on the lines we offset the polygon by some amount. It's not important how much
+Just to avoid any potential situation where points may lay on the lines we offset the polygon by some amount. It's not important how much.
 ```
 offset = 1000;
 proc_poly = [min(Xs{1,1}) - offset min(Ys{1,1}) - offset; ...
@@ -78,17 +80,17 @@ fclose(fid);
 ```
 
 ## Velocity field configuration
-First we have to read the velocity output file. Using one of the Matlab functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
+Read the velocity output file. we use for that one of the Matlab functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
 ```
 VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
 ```
-The output contain the coordinates of the 2D element barycenters where the velocity is defined. However the coordinates are in ft as well as in a different projection
+The output is a structure that contains the coordinates of the 2D element barycenters where the velocity is defined. However the coordinates are in ft as well as in a different projection system.
 ```
 [lat,lon] = projinv(projcrs(26910),VelOut.ND(:,1)*0.3048, VelOut.ND(:,2)*0.3048);
 [BCX_3310, BCY_3310] = projfwd(projcrs(3310),lat, lon);
 ```
-
-First we will run a steady state tracing. We are going to average the velocities of the last decade of the simulation. 
+### Steady State flow field
+First we will run a steady state particle tracking. We will average the velocities of the last decade of the simulation (10/2005 - 9/2015). 
 ```
 for ii = 1:size(VelOut.VX,3)
     Vx_av(:,ii) = mean(VelOut.VX(:,385:504,ii),2);
@@ -99,7 +101,7 @@ end
 
 Calculate the elevation of the velocity nodes.
 
-First calculate the elevations of the element mesh nodes
+First compute the elevations of the element mesh nodes
 ```
 ND_ELEV(:,1) = Strat(:,2)*0.3048;
 ND_ELEV(:,2) = ND_ELEV(:,1) - sum(Strat(:,3:4),2)*0.3048;
@@ -108,10 +110,10 @@ ND_ELEV(:,4) = ND_ELEV(:,3) - sum(Strat(:,7:8),2)*0.3048;
 ND_ELEV(:,5) = ND_ELEV(:,4) - sum(Strat(:,9:10),2)*0.3048;
 ```
 
-Next calculate the elevation of the elements barycenter the diameter and the ratio.
+Then calculate the elevation of the element barycenters, the diameter and the ratio.
 
 In addition the following loop calculates some other quantities that will be used for the velocity conversion.
-In particular we calculate the average distance between the element barycenter and the node elements and the element area.
+In particular we calculate i) the average distance between the element barycenter and the node elements and ii) the element area.
 
 
 ```
@@ -144,7 +146,7 @@ Vy_av = 1233.48 .* Vy_av ./ days_per_month;
 Vz_av = 1233.48 .* Vz_av ./ days_per_month;
 ```
 
-Next we have to convert the velocities to m/day. For the z component of the velocity this is straightforward as the z velocity can be divided by the element area. For the x and y components we can only approximate this as there is not a definite cross-section that corresponds to the x and y direction.
+Next we have to convert the velocities to m/day. For the z component of the velocity this is straightforward as the z flow volume can be divided by the element area. For the x and y components we can only approximate the flow volume as there is not a definite cross-section that corresponds to the x and y direction.
 
 We will approximate the cross-section by using the average element thickness and the average distance between the barycenter and the element nodes. 
 ```
@@ -153,8 +155,9 @@ Vy_av = Vy_av ./ (2.*av_dist.*av_thick);
 Vz_av = Vz_av ./ elem_area;
 ```
 
-The velocity values, especially the z components are very small e.g. 10^-5. Therefore we will multiply the values with a very large constant multiplier.
-Reshape the data for printing
+The velocity values, especially the z components are very small e.g. 10^-5. Therefore we will multiply the values with a very large constant multiplier. During particle we have to reverse this by setting the multiplier equal to `1/mult`. 
+
+Prepare and reshape the data for printing:
 ```
 nvel_p = size(MSH_ELEV,1)*size(MSH_ELEV,2);
 mult = 1000000;
@@ -163,17 +166,17 @@ VEL_DATA = [...
     repmat(BCY_3310,4,1) ... % X
     reshape(MSH_ELEV, nvel_p, 1) ... % Z
     zeros(nvel_p,1) ... % Proc ID
+    repmat(DIAM,4,1) ... % DIAM 
+    reshape(bsxfun(@rdivide, DIAM, av_thick), nvel_p, 1) ... % RATIO
     reshape(Vx_av, nvel_p, 1)*mult ... % VX
     reshape(Vy_av, nvel_p, 1)*mult ... % VY
     reshape(Vz_av, nvel_p, 1)*mult ... % VZ
-    repmat(DIAM,4,1) ... % DIAM 
-    reshape(bsxfun(@rdivide, DIAM, av_thick), nvel_p, 1) ... % RATIO
 ];
 ```
 Last we can write the data to a file
 ```
 fid = fopen('c2vsim_SS_05_15_vel_000.ich','w');
-fprintf(fid, '%.3f %.3f %.3f %d %.5f %.5f %.5f 0 %.2f %.2f\n', VEL_DATA');
+fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```
 
@@ -208,8 +211,34 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
 ```
 
+In addition to single particles we will generate particles from hypothetical wells. 
+
+We will generate 3 wells with `Eid` {100, 200, 300} and top 10 m below the top function and 50 m screen length. Note that we specify the realese time to 8022 days. This well be ignored in the steady state. 
+```
+plot(c2vsim_outline.X, c2vsim_outline.Y)
+well_locations = ginput(3);
+wtop = Ftop(well_locations(:,1), well_locations(:,2));
+well_data = [ (100:100:300)' well_locations wtop - 10 wtop - 60 8022*ones(length(wtop),1)];
+```
+Write the data to file. We will release 20 particles per well organized into 4 layers at a distance of 10 m from the `x,y` well location
+```
+fid = fopen('CV_wells.ich','w');
+fprintf(fid, '# Test well file\n');
+fprintf(fid, '#\n');
+fprintf(fid, '# These wells are all located in the TLB region\n');
+fprintf(fid, '# Npart Nlay Rad\n');
+fprintf(fid, '%d %d %.2f\n', [20 4 10.0]); 
+fprintf(fid, '# Eid X Y T B RT\n');
+fprintf(fid, '%d %.3f %.3f %.3f %.3f %.1f\n', well_data');
+```
+
+
 To run the code set up the two configuration files the [model](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config.ini) 
-and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). Then run the code as:
+and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). 
+
+For the step configuration we will set a large number for the `StepSizeTime` and 0 for the `nStepsTime`so that we can control the step size without taking into account the field velocity speed.
+
+Then run the code as:
 ```
 ichnos.exe -c c2vsim_config.ini
 ``` 
@@ -230,7 +259,16 @@ axis equal
 axis off
 ```
 <img src="img/c2vsim_out01.png" alt="URFs for well 4" width="300"/>
+
+We run the code with two step configurations. One with `StepSize = 50` and one with  `StepSize = 500`
+
+If we zoom into one of the wells we can see the cyan streamlines that correspond to 50 m step and the yellow streamlines(500 m). It is obvious that the particle trajectories with large Euler steps appear rather wiggly. 
+
+ <img src="img/img1.png" alt="Streamlines around well" width="500"/>
  
+In the next figure we focus on one of the locations where we release 4 streamlines at different depths. The cyan and yellow streamlines correspond to `Euler` with very small and large step respectively. The purple and the red correpond to `RK2` and `RK4` using the same large step, while the blue is based on `RK45`. We can see that the RK45 results in similar streamlines as the very fine Euler  
+
+ <img src="img/img2.png" alt="Streamlines around well" width="500"/>
 
 
 # CVHM

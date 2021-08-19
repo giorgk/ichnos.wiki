@@ -159,6 +159,12 @@ OutputFile = path\to\out_prefix_
 ParticlesInParallel = 5000
 GatherOneFile = 0
 ```
+
+## Section Other
+The parameters that cannot fit to any category are specified under this section.
+- **Version**: This is the version number of the executable. As the code evolves each version may have different parameter options. To make sure that there is no mismatch between input files and executables the code test if the version specified here is the correct one.
+- **Nrealizations**: This is the number of realizations. It is used in stochastic simulations.
+
  
 # Velocity configuration file
 The velocity configuration file depends on the type of the velocity.
