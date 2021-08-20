@@ -30,8 +30,8 @@ _Not all the options are mandatory but most of them are. Options that expect str
 ## Section Velocity
 The Velocity section contains the following options
 - **XYZType**: Defines the type of the structure that supports the velocity. Typically the velocity is defined on points or elements or faces etc. At this point there are 2 types avaliable:
-    * __CLOUD__: This represents a cloud of points where the velocity is defined without and further information about the location of the points or how these are connected
-    * __IWFM__: (_NOT IMPLEMENTED YET_ ) This corresponds to IWFM type of velocity field where the velocity is defined on the barycenters of the elements and it is constant whithin each element.
+    * __CLOUD__: This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.
+    * __IWFM__: (_NOT FULLY DEBUGGED_ ) This corresponds to IWFM type of velocity field where the velocity is defined on the barycenters of the elements and it is constant whithin each element.
 - **Type**: Defines the velocity type. It must be a keyword from the following:
     * __STEADY__: This for steady state velocity fields.
     * __TRANS__: This is used for transient state velocity fields.
@@ -216,7 +216,7 @@ Power = 3
 InitDiameter = 3000
 InitRatio = 70
 ```
-### Porosity
+## Section Porosity
 At the moment the porosity can be set as a scalar.
 - **Value**: A scaler value. 
 
@@ -226,7 +226,7 @@ The section should look like the following:
 Value = 0.1
 ```
 
-### General
+## Section General
 These are few general options
 - **OwnerThreshold**: In multi processor simulation it is possible that a particle is moving in some overlapping areas between the processors. This parameter is a percent indicating when the running processor should stop tracing the particle. If the processor owns the particle with a percent less that OwnerThreshold then the tracing will stop for the processor and will resume to the next processor during the next particle exchange. It good idea to avoid frequent exchanges. So its better to use values less than 0.5.
 - **Threshold**: If the distance between the particle position and a point from the velocity cloud is closer than this threshold the IDW will assign the value of that point. If not it will perform IDW interpolation.
@@ -240,4 +240,16 @@ Threshold = 0.001
 FrequencyStat = 1000
 ```
 
+## Section IWFM
+This section is needed if the IWFM support structure is desired instead of cloud.
+The parameters of IWFM section are the following:
+- **NodeFile**: The name of the file that containts the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given here
+- **ElevationFile**: The name of the file that containts the layer elevations at the nodes of the previous file. The format is given here
+- **Meshfile**: The name of the file that containts the indices of the mesh elements and the processor they belong to. The format is given here
+- **Nlayers**: The number of layers.
+- **Diameter**: The code performs a circle search around the particle position to identify a list of nearby elements. This is the diameter of the circle.
+- **Power**: This is the power of  the IDW. but here it is only used for approximating the processor ownership. any value between 2-3 should be fine.
+- **Threshold** This is a threshold of the IDW.
+
+The parameters `Scale`, `Power`,`InitDiameter` and `InitRatio` of the velocity section are not used in the case of IWFM type.
 

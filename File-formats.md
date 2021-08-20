@@ -124,7 +124,7 @@ where the first line consist of three parameters.
 
 # Velocity
 ## Steady state
-The format of the steady state velocity file is relatively simple as follows
+The format of the steady state velocity file is the follwing
 ```
 X Y Z PROC DIAM RATIO VX VY VZ 
 ```
@@ -160,6 +160,27 @@ V11 V12 V13 ...
 V21 V22 V23 ...
 ```
 where `V11` is the velocity component of the point at the first row of XYZ file and the first time step.
+
+## IWFM 
+In the case of IWFM `XYZType` there are 3 files that have to be prepared
+### Nodes file
+```
+X Y
+```
+where `X` and `Y` are the nodes coordinates. These must use the same coordinate system as every other data that uses coordinates.
+
+### Elevation file
+```
+EL1 EL2 EL3 . . .
+```
+where `EL#` is the elevation of the nodes. The file should containt `Nlayers+1` columns.
+
+### Mesh file
+```
+ID1 ID2 ID3 ID4 PROC
+```
+where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0).  
+`PROC` is the procero id that owns the element. For single processes use `0`.
 
 ## Time step file
 The time step file is a sequence of time units. If the time units are days and the velocity field is based on a monthly simulation then the time step file will have the following format:
