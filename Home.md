@@ -243,9 +243,9 @@ FrequencyStat = 1000
 ## Section IWFM
 This section is needed if the IWFM support structure is desired instead of cloud.
 The parameters of IWFM section are the following:
-- **NodeFile**: The name of the file that containts the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given here
-- **ElevationFile**: The name of the file that containts the layer elevations at the nodes of the previous file. The format is given here
-- **Meshfile**: The name of the file that containts the indices of the mesh elements and the processor they belong to. The format is given here
+- **NodeFile**: The name of the file that containts the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#nodes-file)
+- **ElevationFile**: The name of the file that containts the layer elevations at the nodes of the previous file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file)
+- **Meshfile**: The name of the file that containts the indices of the mesh elements and the processor they belong to. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file)
 - **Nlayers**: The number of layers.
 - **Diameter**: The code performs a circle search around the particle position to identify a list of nearby elements. This is the diameter of the circle.
 - **Power**: This is the power of  the IDW. but here it is only used for approximating the processor ownership. any value between 2-3 should be fine.
