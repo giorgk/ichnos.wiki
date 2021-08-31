@@ -121,6 +121,12 @@ where the first line consist of three parameters.
 
 `RT` is the release time. In steady state this is ignored.
 
+Based on the above parameters Ichnos disributes the particles around the well in a layered/spiral kind of way. First calculates the number of particles per layer. It does so by dividing `Npart/Nlay`. However these numbers are integers and the results will be an integer too. You cannot have 5.5 particles per layer. Therefore the actuall number of particles to be released will be  `(Npart/Nlay) * Nlay`. For example if `Npart=100` and `Nlay=30` then the actual number of particles to be released per well is `(100/30)*30 = 90` not `100`.
+
+Besides the total number of particles released, these two parameters define the distribution of particles around the well screen. The figure below shows the distribution of 100 particles for 20, 25 and 30 layers (from left to right). (For 20 and 25 the actual total number of particles is 100 but not for `Nlay=30`). Based on the `Nlay={20,25,30}` parameter, the code calculates 5, 4 and 3 particles per layer respectively. Each layer is then slightly rotated. A higher number of layers results in a distribution where two consecutive layers are rotated by only a small amount.
+
+  <img src="img/well_distrib.png" alt="Streamlines around well" width="300"/>
+
 
 # Velocity
 ## Steady state
