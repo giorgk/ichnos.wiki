@@ -61,7 +61,6 @@ fclose(fid);
 ```
 
 ### Processors polygons
-* Single processor
 If the simulation is carried out on a single processor then the processor polys can be defined as the bounding box of the outline.
 Just to avoid any potential situation where points may lay on the lines we offset the polygon by some amount. It's not important how much.
 ```
@@ -188,7 +187,7 @@ h5create('c2vsim_SS_05_15_000.h5','/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','sing
 h5write('c2vsim_SS_05_15_000.h5', '/VXYZ', VEL_DATA(:,[7 8 9]));
 ```
 
-## Initialize particle positions
+## Initial particle positions
 ### Particle file
 Next we will generate a few particles to trace within the steady state field. Typically the locations of the particles depend on the study. For the purpose of this tutorial we will manually select 20 locations in x and y
 ```
