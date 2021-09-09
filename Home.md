@@ -175,16 +175,25 @@ Similar to the model configuration file this file is split into sections
 The first 3 options define the name of the file that the velocity is printed. Depending on the type of velocity field the naming convention and the format of the files are slightly different.
 
 ### Steady state
+- ASCII & HDF format
+
 For steady state the velocity files containts both the XYZ coordinates and other point info as well as the velocity. The filename should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file for the steady state is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
 
 ### Transient state
+- ASCII format
+
 For transient state velocity fields the point coordinates and the velocities are printed into different files. The file with the XYZ data should have the format `Prefix_XYZ_#####.ext` while the velocity is printed into 3 different files with filename format `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext` for the x, y, z component of velocity respectively.
+
+-HDF5 format
+
+In HDF5 format all the data are printed into one file under different dataset names. Therefore the filename of the velocity should be similar to the steady state case `Prefix_#####.ext`.
+
 
 - **Prefix**: This is the prefix of the velocity files. It can also be the full path if the files live in a different folder. The prefix in the above examples are `examp1_v2_new_` and `example1__` respectively.
 - **LeadingZeros**: The second part of the velocity name is the processor id. For single processor simulations this should be always 0. This parameter controls the length of the number. For the examples above this should be set to 4 and 3 respectively.
-- **Suffix**: This is the extension of the file. It can be anything such as .txt, .dat, .vel, .ich etc.
+- **Suffix**: This is the extension of the file. It can be anything such as .txt, .dat, .vel, .ich etc. for HDF5 the suffix should always be `.h5` (lower case)
 - **Type** Defines the velocity type. It must be a keyword from the following:
-    * __STEADY__: This for steady state velocity fields.
+    * __STEADY__: This is for steady state velocity fields.
     * __TRANS__: This is used for transient state velocity fields.
     * __STOCH__: This is a used for stochastic velocity type (Experimental).
     

@@ -130,24 +130,38 @@ Besides the total number of particles released, these two parameters define the 
 
 # Velocity
 ## Steady state
+- ASCII format
+
 The format of the steady state velocity file is the follwing
 ```
 X Y Z PROC DIAM RATIO VX VY VZ 
 ```
 where:
  
-`X Y Z`: are the coordinates of the point
+`X Y Z` : are the coordinates of the point
 
-`PROC`: is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However each processor should be aware if actually owns the point or not.
+`PROC` : is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However each processor should be aware if actually owns the point or not.
 
-`DIAM`: In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
+`DIAM` : In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
 
-`RATIO`: Is the ratio between DIAM and the average thickness of the element.
+`RATIO` : Is the ratio between DIAM and the average thickness of the element.
 
-`VX VY VZ`: are the components of the velocity.
+`VX VY VZ` : are the components of the velocity.
 
+
+- HDF5 format
+
+For HDF5 format the file should contain 3 datasets with the following configuration
+
+`XYZDR` : is a dataset with size `np x 5` of type float. `np` is the number of point cloud and 5 is the number of columns that correspond to `X Y Z DIAM RATIO`.
+
+`PROC` : is a dataset with size `np x 1` of type integer with the ids of the processor that owns the point.
+
+`VXYZ` :  is a dataset with size `np x 3` of type float. The 3 columns correspond to `VX VY VZ`.
 
 ## Transient state
+- ASCII format
+
 In the transient state the velocity data are printed into 4 files.
 ### XYZ file
 The name of this file should follow the naming convention `Prefix_XYZ_#####.ext` (see more [here](https://github.com/giorgk/ichnos/wiki#transient-state)).
@@ -166,6 +180,11 @@ V11 V12 V13 ...
 V21 V22 V23 ...
 ```
 where `V11` is the velocity component of the point at the first row of XYZ file and the first time step.
+
+- HDF5 format
+In HDF5 format all the data are written in one file that follow the naming style of the [steady state](https://github.com/giorgk/ichnos/wiki#steady-state).
+
+In transient state however there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the numebr of time steps. The type of the data should be float.  
 
 ## IWFM 
 In the case of IWFM `XYZType` there are 3 files that have to be prepared

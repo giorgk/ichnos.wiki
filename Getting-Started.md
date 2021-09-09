@@ -173,12 +173,23 @@ VEL_DATA = [...
     reshape(Vz_av, nvel_p, 1)*mult ... % VZ
 ];
 ```
-Last we can write the data to a file
+Last we can write the data to an ASCI file
 ```
 fid = fopen('c2vsim_SS_05_15_vel_000.ich','w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```
+
+Using ASCII file has the advantage that we can easily examine the printed files. Yet the loading times are quite large for very large velocity fields. To reduce the loading times we can print the data in an efficient HDF5 format as follows:
+```
+h5create('c2vsim_SS_05_15_000.h5','/XYZDR',[size(VEL_DATA,1) 5], 'Datatype','single');
+h5write('c2vsim_SS_05_15_000.h5', '/XYZDR', VEL_DATA(:,[1 2 3 5 6]));
+h5create('c2vsim_SS_05_15_000.h5','/PROC',[size(VEL_DATA,1) 1], 'Datatype','uint32');
+h5write('c2vsim_SS_05_15_000.h5', '/PROC', VEL_DATA(:,4));
+h5create('c2vsim_SS_05_15_000.h5','/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','single');
+h5write('c2vsim_SS_05_15_000.h5', '/VXYZ', VEL_DATA(:,[7 8 9]));
+```
+
 ## Initialize particle positions
 ### Particle file
 Next we will generate a few particles to trace within the steady state field. Typically the locations of the particles depend on the study. For the purpose of this tutorial we will manually select 20 locations in x and y
@@ -357,6 +368,8 @@ VX_DATA = VX_DATA(idx,:);
 VY_DATA = VY_DATA(idx,:);
 VZ_DATA = VZ_DATA(idx,:);
 ```
+- ASCII format
+
 Write the `XYZ` file
 ```
 prefix = 'c2vsim_TR_DBG_';
@@ -381,6 +394,21 @@ fclose(fid);
 fid = fopen([prefix 'VZ_000.ich'],'w');
 fprintf(fid, frmt, mult*VZ_DATA');
 fclose(fid);
+```
+
+- HDF5 format
+For HDF5 format we write the data to a single file under different datasets as:
+```
+h5create([prefix '000.h5'],'/XYZDR',[size(XYZ_DATA,1) 5], 'Datatype','single');
+h5write([prefix '000.h5'], '/XYZDR', XYZ_DATA(:,[1 2 3 5 6]));
+h5create([prefix '000.h5'],'/PROC',[size(XYZ_DATA,1) 1], 'Datatype','uint32');
+h5write([prefix '000.h5'], '/PROC', XYZ_DATA(:,4));
+h5create([prefix '000.h5'],'/VX',[size(VX_DATA,1) size(VX_DATA,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VX', mult*VX_DATA);
+h5create([prefix '000.h5'],'/VY',[size(VY_DATA,1) size(VY_DATA,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VY', mult*VY_DATA);
+h5create([prefix '000.h5'],'/VZ',[size(VZ_DATA,1) size(VZ_DATA,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VZ', mult*VZ_DATA);
 ```
 
 ## Time step file
