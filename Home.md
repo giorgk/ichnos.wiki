@@ -91,6 +91,8 @@ The step configuration options are the following:
 - **nStepsTime**: The number of steps to divide the time steps. This is meaningfull in transient state velocity fields.  
 - **minExitStepSize** When the particles are about to exit the domain its a good practice to reduce the step. This is particularly important for the RK45 where the step can get quite large. This set the maximum step size when the particle is about to leave the domain.
 
+See also the  [Step Control](https://github.com/giorgk/ichnos/wiki/Step-control) section for additional discussion regarding the step size configuration.
+
 The section should look like the following:
 ```
 [StepConfig]
