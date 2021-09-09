@@ -25,7 +25,7 @@ When the algorithm takes a step that the next point is outside of the domain the
 
 ## Guidelines
 One can set all of those parameters. The final step will be the smallest of all 4. It is possible to set just one or two of them. The `StepSize` is the easiest and most predictable control. The streamline will consist of equally spaced points. The `Nsteps` is very useful in simulations where the element sizes and therefore the density of points vary in space. If there are regions where the density of points is higher than the fixed step size then the `Nsteps` will make sure that the particle tracking will not jump the small elements.
-The `StepSizeTime` is the most unpredictable because it depends on the velocity of the field. As such is should be used in conjunction with the other controls. Finally the `StepSizeTime` provides a goo control for transient simulations. However because the groundwater flow fields are generally very slow this will result streamlines with many thousands of points, big output files and longer simulation times.
+The `StepSizeTime` is the most unpredictable because it depends on the velocity of the field. As such is should be used in conjunction with the other controls. Finally the `StepSizeTime` provides a good control for transient simulations. However because the groundwater flow fields are generally very slow this will result streamlines with many thousands of points, big output files and longer simulation times.
 
 
 
