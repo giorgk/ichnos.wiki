@@ -1,4 +1,4 @@
-C2VSIM multi processor
+C2VSIM multiprocessor
 
 Before preparing the input data there is a setup step for the C2VSim. This is identical to single processing and it is described [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation).
 
@@ -10,7 +10,7 @@ See [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#top---b
 
 ### Processors polygons
 
-In multi-core simulation each core contains a subset of the velocity cloud. The processor polygon file contains the boundaries of the 2D polygons that split the entire domain. Ideally the split should be so that each processor contains roughly the same number of velocity points. However for demonstration purposes here we will split the domain into 4 subdomains using a rather simplistic way.
+In multi-core simulation each core contains a subset of the velocity cloud. The processor polygon file contains the boundaries of the 2D polygons that split the entire domain. Ideally the split should be so that each processor contains roughly the same number of velocity points. However, for demonstration purposes here we will split the domain into 4 subdomains using a rather simplistic way.
 
 Read the data ([see more](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#domain-outline))
 ```
@@ -39,9 +39,9 @@ end
 ```
 <img src="img/cv_split_4_subdomains.png" alt="URFs for well 4" width="200"/>
 
-The velocity points are then associated with a processor id. However for practical reasons each processor containts a number of points that lay around the processor polygon. These points are defined by the extended processor polygons. To define the extened polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
+The velocity points are then associated with a processor id. However, for practical reasons each processor contains a number of points that lie around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
 
-In our example we set the buffer width to 5km. The extended polygons are the calculated as
+In our example we set the buffer width to 5 km. The extended polygons are the calculated as
 ```
 buffer = 5000;
 for ii = 1:4
@@ -49,7 +49,7 @@ for ii = 1:4
     ext_poly(ii,1).y = proc_poly(ii,1).y + [-buffer; -buffer; buffer ; buffer ];
 end
 ```
-The following snippet plots the velocity pointsm the processor polygons and the extended polygons with buffer = 5000. We have also zoom to a low density area and we can see that at least two velocity points are included in the buffer zone.
+The following snippet plots the velocity points the processor polygons and the extended polygons with buffer = 5000. We have also zoom to a low density area and we can see that at least two velocity points are included in the buffer zone.
 ```
 clf
 hold on
@@ -89,7 +89,7 @@ fclose(fid);
 ## Velocity configuration
 The preprocessing steps are identical with the steps described in the [single processor example](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#velocity-field-configuration).
 
-Follow the steps up to the point where `VEL_DATA` variable is assembled. (This is just before printing the ASCI files).
+Follow the steps up to the point where `VEL_DATA` variable is assembled. (This is just before printing the ASCII files).
 ### Steady state
 The velocity fields will be printed into `nproc` files. Each file will contain the data that lay inside the extended polygons. However before that we have to assign the processor id for each velocity point.
 ```
@@ -122,7 +122,7 @@ end
 ```
 
 ## Initial particle positions
-In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them forward starting 10 m below the ground surface and stop after 100 years of simulation. The following code generates particles that are at least 5km apart.
+In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them forward starting 10 m below the ground surface and stop after 100 years of simulation. The following code generates particles that are at least 5 km apart.
 ```
 nParticles = 1000;
 min_dist = 5000;
@@ -165,5 +165,71 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', [ones(size(particles,1),1) [1:size(particles,1)]' particles]');
 fclose(fid);
 ```
-## Run particle tracing
-To run the code we set up the [model]() and [velocity]() configuration files. (The links point to the files) 
+## Run particle tracking
+To run the code we set up the [model]() and [velocity]() configuration files. (The links point to the files).
+
+To run the code in parallel use the following command
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_config_multi.ini
+```
+The number after the `-n` argument is the number of processors to use. Needless to say that this number has to be consistent with the input files.
+
+The output of particle tracking code after finishing reading the input files will be similar to this.
+```
+Tracing particles...
+||    Simulating from 0 - 299 out of 1000
+||              Number of active particles: 2 --------
+||              Number of active particles: 0 --------
+||    Simulating from 300 - 599 out of 1000
+I have found 2 points around (-22168.6,-77833.4,49.2548) within the initial diameter of 3000. Consider increasing the Initial diameter
+I have found 2 points around (-18377.3,-87159.4,49.6828) within the initial diameter of 3000. Consider increasing the Initial diameter
+I have found 2 points around (-133816,140754,25.5416) within the initial diameter of 3000. Consider increasing the Initial diameter
+||              Number of active particles: 5 --------
+||              Number of active particles: 0 --------
+||    Simulating from 600 - 899 out of 1000
+||              Number of active particles: 4 --------
+||              Number of active particles: 0 --------
+||    Simulating from 900 - 999 out of 1000
+||              Number of active particles: 1 --------
+||              Number of active particles: 0 --------
+Particle tracking completed. You can now gather the streamlines by running:
+./ichnos -c c2vsim_config_multi.ini -g -n 4 -i 4
+Ichnos Finished at Fri Sep 10 13:30:08 2021
+```
+In this example we set the option `ParticlesInParallel = 300` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 300 particles. 298 particles terminated their paths within the locally owned the processor velocity field. 2 of them required to continue their paths in a nearby processor. This process continue until all particles have been traced.
+
+In the above output we see a warning that only 2 points were found in the vicinity of the current particle position. This warning requires further examination. For example in our case we clearly see that more than 3 points lie inside the circle with 3 km diameter. The algorithm however found only 2 because the particle position was very close to the top boundary and only 2 velocity points were close to that elevation. In this case the initial diameter should not be changed.
+
+<img src="img/warning_example.png" alt="URFs for well 4" width="400"/>
+
+### Gather mode
+Up to this point each processor has printed the particle trajectories in separate files. Nevertheless, there are particles that their trajectories have been printed in multiple files.
+To join the particle trajectories we have to run the code in `gather` mode. At the very end the code provides an important hint about the gather command and the appropriate parameters.
+
+Run in gather mode as
+```
+./ichnos -c c2vsim_config_multi.ini -g -n 4 -i 4
+```
+Note that in the gather mode we run the code using one processor only. The output of the code is similar to the following
+```
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0000.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0001.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0002.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0003.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0000.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0001.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0002.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0003.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0000.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0001.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0002.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0003.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0000.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0001.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0002.traj
+Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0003.traj
+```
+This will generate 4 files with name `prefix_ireal_0000_gather_iter_####.traj` where the `iter` number will be from 0 to the `-i` flag minus 1 e.g 0000, 0001, 0002, 0003
+
+The following figure shows the trajectories of some particles in the area around Kaweah and Kings river.
+<img src="img/img4.png" alt="URFs for well 4" width="600"/>
