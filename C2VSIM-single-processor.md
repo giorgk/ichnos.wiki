@@ -46,7 +46,7 @@ The coordinates of the original file are in the EPSG:26910. Here we convert them
 [X_3310, Y_3310] = projfwd(projcrs(3310),lat, lon);
 ```
 
-Read the Elevation data. Note that the elevation data are in feet so we convert them to meters
+Read the Elevation data. Note that the elevation data are in feet, so we convert them to meters
 ```
 Strat = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Stratigraphy.dat'), size(ND,1), 105);
 TopElev = Strat(:,2) * 0.3048; 
@@ -81,7 +81,7 @@ Read the velocity output file. we use for that one of the Matlab functions of [g
 ```
 VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
 ```
-The output is a structure that contains the coordinates of the 2D element barycenters where the velocity is defined. However the coordinates are in ft as well as in a different projection system.
+The output is a structure that contains the coordinates of the 2D element barycenters where the velocity is defined. However, the coordinates are in ft as well as in a different projection system.
 ```
 [lat,lon] = projinv(projcrs(26910),VelOut.ND(:,1)*0.3048, VelOut.ND(:,2)*0.3048);
 [BCX_3310, BCY_3310] = projfwd(projcrs(3310),lat, lon);
@@ -109,8 +109,8 @@ ND_ELEV(:,5) = ND_ELEV(:,4) - sum(Strat(:,9:10),2)*0.3048;
 
 Then calculate the elevation of the element barycenters, the diameter and the ratio.
 
-In addition the following loop calculates some other quantities that will be used for the velocity conversion.
-In particular we calculate i) the average distance between the element barycenter and the node elements and ii) the element area.
+In addition, the following loop calculates some other quantities that will be used for the velocity conversion.
+In particular, we calculate i) the average distance between the element barycenter and the node elements and ii) the element area.
 
 
 ```
@@ -152,7 +152,7 @@ Vy_av = Vy_av ./ (2.*av_dist.*av_thick);
 Vz_av = Vz_av ./ elem_area;
 ```
 
-The velocity values, especially the z components are very small e.g. 10^-5. Therefore we will multiply the values with a very large constant multiplier. During particle we have to reverse this by setting the multiplier equal to `1/mult`. 
+The velocity values, especially the z components are very small e.g. 10^-5. Therefore, we will multiply the values with a very large constant multiplier. During particle tracking we have to reverse this by setting the multiplier equal to `1/mult`. 
 
 Prepare and reshape the data for printing:
 ```
@@ -222,7 +222,7 @@ fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
 ### Well file
 In addition to single particles we will generate particles from hypothetical wells. 
 
-We will generate 3 wells with `Eid` {100, 200, 300} and top 10 m below the top function and 50 m screen length. Note that we specify the realese time to 8022 days. This well be ignored in the steady state. 
+We will generate 3 wells with `Eid` {100, 200, 300} and top 10 m below the top function and 50 m screen length. Note that we specify the release time to 8022 days. This will be ignored in the steady state. 
 ```
 plot(c2vsim_outline.X, c2vsim_outline.Y)
 well_locations = ginput(3);
@@ -269,13 +269,13 @@ axis off
 ```
 <img src="img/c2vsim_out01.png" alt="URFs for well 4" width="300"/>
 
-We run the code with two step configurations. One with `StepSize = 50` and one with  `StepSize = 500`
+We run the code with 2 step configurations. One with `StepSize = 50` and one with  `StepSize = 500`
 
 If we zoom into one of the wells we can see the cyan streamlines that correspond to 50 m step and the yellow streamlines(500 m). It is obvious that the particle trajectories with large Euler steps appear rather wiggly. 
 
  <img src="img/img1.png" alt="Streamlines around well" width="500"/>
  
-In the next figure we focus on one of the locations where we release 4 streamlines at different depths. The cyan and yellow streamlines correspond to `Euler` with very small and large step respectively. The purple and the red correpond to `RK2` and `RK4` using the same large step, while the blue is based on `RK45`. We can see that the RK45 results in similar streamlines as the very fine Euler  
+In the next figure we focus on one of the locations where we release 4 streamlines at different depths. The cyan and yellow streamlines correspond to `Euler` with very small and large step respectively. The purple and the red correponds to `RK2` and `RK4` using the same large step, while the blue is based on `RK45`. We can see that the RK45 results in similar streamlines as the very fine Euler  
 
  <img src="img/img2.png" alt="Streamlines around well" width="500"/>
 
@@ -334,7 +334,7 @@ for ii = 1:size(Vx_m_day,2)
     end
 end
 ```
-In transient state the data are printed in multiple files. We refer to the file that containts the coordinates of the velocity points as the `XYZ` file. The following code puts all the data we need in a 2D array
+In transient state the data are printed in multiple files. We refer to the file that contains the coordinates of the velocity points as the `XYZ` file. The following code puts all the data we need in a 2D array
 ```
 nvel_p = size(MSH_ELEV,1)*size(MSH_ELEV,2);
 XYZ_DATA = [...
@@ -346,7 +346,7 @@ XYZ_DATA = [...
     reshape(bsxfun(@rdivide, DIAM, av_thick), nvel_p, 1) ... % RATIO
 ];
 ```
-We repeat a similar step for hte velocities
+We repeat a similar step for the velocities
 ```
 VX_DATA = [];
 VY_DATA = [];
@@ -357,7 +357,7 @@ for ii = 1:size(Vx_m_day,3)
     VZ_DATA = [VZ_DATA; Vz_m_day(:,:,ii)];
 end
 ```
-The next step is not nessecary if the simulation will use the entire CV domain and the one can proceed to writing the files. But for this example we will use a subdomain of the CV so we have to find the data that are inside the subdomain.
+The next step is not necessary if the simulation will use the entire CV domain and the one can proceed to writing the files. But for this example we will use a subdomain of the CV so we have to find the data that are inside the subdomain.
 ```
 idx = find(inpolygon(XYZ_DATA(:,1),XYZ_DATA(:,2),dbg_domain(:,1), dbg_domain(:,2)));
 XYZ_DATA = XYZ_DATA(idx,:);
@@ -417,7 +417,7 @@ fprintf(fid, '%.0f\n', TimeSteps);
 fclose(fid);
 ```
 ### Prepare particles
-The following code hand picks some particle locations inside the sub domain and sets the elevation 30 m below the top function. 
+The following code hand-picks some particle locations inside the sub-domain and sets the elevation 30 m below the top function. 
 ```
 plot(polyout)
 part_TR = ginput;
@@ -433,10 +433,10 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f %.2f\n', [ones(size(part_TR,1),1) (1:size(part_TR,1))' part_TR 8022*ones(size(part_TR,1),1)]');
 fclose(fid);
 ```
-In transient state we have to setup the release time. The above snippet sets the release time to 8022. In the `TimeSteps` variable we see that 8022 is between the `264 - 265` step which is between `SEP - OCT/1995`. Therefore these particles will be released the `OCT 17/1995`. (The `SEP 30/1995` is the 8005 day. `8022 - 8005 = 17`)  
+In transient state we have to set up the release time. The above snippet sets the release time to 8022. In the `TimeSteps` variable we see that 8022 is between the `264 - 265` step which is between `SEP - OCT/1995`. Therefore, these particles will be released the `OCT 17/1995`. (The `SEP 30/1995` is the 8005 day. `8022 - 8005 = 17`)  
 
 ## Run the particle tracking
-In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact they are going to be so small that Euler method will give very accurate and smooth results. For the simulation the model input file is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).
+In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact, they are going to be so small that Euler method will give very accurate and smooth results. For the simulation the model input file is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).
 Among the step configuration parameters only the `nStepsTime = 2` is the one that controls the step. Essentially the code takes 2 steps within a time step.
 
 The following figure shows the streamlines using backward (red) and forward (blue) tracking, with an age limit of 10,000 days.

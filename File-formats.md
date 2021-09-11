@@ -18,7 +18,7 @@ Xn2 Yn2
 . .
 . .
 ```
-where `n1 n2` etc is the number of vertices of the polygon to follow and INOUT is 1 if the polygon describes area of the domain or 0 if its a hole.
+where `n1 n2` etc is the number of vertices of the polygon to follow and INOUT is 1 if the polygon describes area of the domain or 0 if it's a hole.
 Then n lines follow with the X and Y coordinates.
 
 This pattern is repeated for all the polygons that the outline consist of.
@@ -96,7 +96,7 @@ where
 
 `RT` is the release time. This is ignored for Steady state simulations.
 
-The combination of `Eid-Sid` must define a single particle. For example all particles released from a certain elevation or subregion can have the same entity id `Eid`. The `Sid` is a unique number within the `Eid` group. Therefore during particle tracking the pair `Eid-Sid` must unique. If not the algorithm will never be able to catch it and the results will be at least weird.
+The combination of `Eid-Sid` must define a single particle. For example all particles released from a certain elevation or subregion can have the same entity id `Eid`. The `Sid` is a unique number within the `Eid` group. Therefore, during particle tracking the pair `Eid-Sid` must unique. If not the algorithm will never be able to catch it and the results will be at least weird.
 
 Lines that start with `#` are comments. Empty lines are not allowed.
 
@@ -121,7 +121,7 @@ where the first line consist of three parameters.
 
 `RT` is the release time. In steady state this is ignored.
 
-Based on the above parameters Ichnos disributes the particles around the well in a layered/spiral kind of way. First calculates the number of particles per layer. It does so by dividing `Npart/Nlay`. However these numbers are integers and the results will be an integer too. You cannot have 5.5 particles per layer. Therefore the actuall number of particles to be released will be  `(Npart/Nlay) * Nlay`. For example if `Npart=100` and `Nlay=30` then the actual number of particles to be released per well is `(100/30)*30 = 90` not `100`.
+Based on the above parameters Ichnos distributes the particles around the well in a layered/spiral kind of way. First calculates the number of particles per layer. It does so by dividing `Npart/Nlay`. However, these numbers are integers and the results will be an integer too. You cannot have 5.5 particles per layer. Therefore, the actual number of particles to be released will be  `(Npart/Nlay) * Nlay`. For example if `Npart=100` and `Nlay=30` then the actual number of particles to be released per well is `(100/30)*30 = 90` not `100`.
 
 Besides the total number of particles released, these two parameters define the distribution of particles around the well screen. The figure below shows the distribution of 100 particles for 20, 25 and 30 layers (from left to right). (For 20 and 25 the actual total number of particles is 100 but not for `Nlay=30`). Based on the `Nlay={20,25,30}` parameter, the code calculates 5, 4 and 3 particles per layer respectively. Each layer is then slightly rotated. A higher number of layers results in a distribution where two consecutive layers are rotated by only a small amount.
 
@@ -132,7 +132,7 @@ Besides the total number of particles released, these two parameters define the 
 ## Steady state
 - ASCII format
 
-The format of the steady state velocity file is the follwing
+The format of the steady state velocity file is the following
 ```
 X Y Z PROC DIAM RATIO VX VY VZ 
 ```
@@ -140,7 +140,7 @@ where:
  
 `X Y Z` : are the coordinates of the point
 
-`PROC` : is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However each processor should be aware if actually owns the point or not.
+`PROC` : is the id of the processor that owns the point. Note that each file list a number of points around the processor that are owned by other processors. However, each processor should be aware if actually owns the point or not.
 
 `DIAM` : In numerical simulations each velocity point corresponds to a cell or an element. This is the horizontal maximum distance between the element vertices.
 
@@ -157,7 +157,7 @@ For HDF5 format the file should contain 3 datasets with the following configurat
 
 `PROC` : is a dataset with size `np x 1` of type integer with the ids of the processor that owns the point.
 
-`VXYZ` :  is a dataset with size `np x 3` of type float. The 3 columns correspond to `VX VY VZ`.
+`VXYZ` : is a dataset with size `np x 3` of type float. The 3 columns correspond to `VX VY VZ`.
 
 ## Transient state
 - ASCII format
@@ -184,7 +184,7 @@ where `V11` is the velocity component of the point at the first row of XYZ file 
 - HDF5 format
 In HDF5 format all the data are written in one file that follow the naming style of the [steady state](https://github.com/giorgk/ichnos/wiki#steady-state).
 
-In transient state however there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the numebr of time steps. The type of the data should be float.  
+In transient state however there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the number of time steps. The type of the data should be float.  
 
 ## IWFM 
 In the case of IWFM `XYZType` there are 3 files that have to be prepared
@@ -198,14 +198,14 @@ where `X` and `Y` are the nodes coordinates. These must use the same coordinate 
 ```
 EL1 EL2 EL3 . . .
 ```
-where `EL#` is the elevation of the nodes. The file should containt `Nlayers+1` columns.
+where `EL#` is the elevation of the nodes. The file should contain `Nlayers+1` columns.
 
 ### Mesh file
 ```
 ID1 ID2 ID3 ID4 PROC
 ```
 where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0).  
-`PROC` is the procero id that owns the element. For single processes use `0`.
+`PROC` is the processor id that owns the element. For single processes use `0`.
 
 ## Time step file
 The time step file is a sequence of time units. If the time units are days and the velocity field is based on a monthly simulation then the time step file will have the following format:
@@ -231,8 +231,8 @@ prefix_ireal_####_iter_####_proc_0000.traj
 where
 * `prefix`: is the `OutputFile` option under the section `InputOutput`. 
 
-* `_ireal_####`: For non stochastic runs this is always _ireal_0000. Otherwise the number indicates the realization number. 
-* `_iter_####`: Is the iteration number. This is always 0 if the total number of particles is lower than `ParticlesInParallel` of the  `InputOutput` section. Otherwise the particles will be printed into several files. The number of iterations depends on the number of total particles and the `ParticlesInParallel` option.
+* `_ireal_####`: For non-stochastic runs this is always _ireal_0000. Otherwise, the number indicates the realization number. 
+* `_iter_####`: Is the iteration number. This is always 0 if the total number of particles is lower than `ParticlesInParallel` of the  `InputOutput` section. Otherwise, the particles will be printed into several files. The number of iterations depends on the number of total particles and the `ParticlesInParallel` option.
 * `_iproc_####`: is the processor id. For single processor simulations this is always `0000`
 
 The format of the file is the following.
@@ -257,12 +257,12 @@ This is a list of reasons to terminate the tracing
 * **EXIT_SIDE**: The particle exits from the lateral boundaries of the domain
 * **INIT_OUT**: The initial particle position was outside the domain
 * **STUCK**: The particle stuck in the flow field
-* **NO_EXIT**: That's weird isn't it?
+* **NO_EXIT**: That's weird, isn't it?
 * **MAX_INNER_ITER**: The number of steps in the streamline exceed the limit
 * **FIRST_POINT_GHOST**: The initial particle position was inside the domain but not inside this processor
 * **FAR_AWAY**: For some reason the particle was found during the particle tracking far away the domain.
 * **MAX_AGE**: The particle stopped because the age reached  the age limit
-* **ATTRACT**: The particle was captured by an attract point
+* **ATTRACT**: The particle was captured by an attractor feature
 * **NO_REASON**: The particle stopped just because it could
 
 

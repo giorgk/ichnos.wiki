@@ -29,7 +29,7 @@ for ii = 1:4
     ymin = ymin + Dy;
 end
 ```
-Lets visualize the subdomains
+Let's visualize the subdomains
 ```
 hold on
 plot(xx,yy)
