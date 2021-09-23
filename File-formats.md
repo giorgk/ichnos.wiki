@@ -237,7 +237,7 @@ where
 
 The format of the file is the following.
 ```
-pid Eid Sid X Y Z VX VY VZ
+pid Eid Sid X Y Z VX VY VZ T
 :
 -9 Eid Sid EXIT_REASON
 ```
@@ -247,6 +247,15 @@ where
 * Sid: is the streamline id
 * X, Y, Z: are the coordinates of the particle's position at pid step
 * VX, VY, VZ: are the components of the particle's Velocity at pid step
+* T: is the time when the particle was found at the `pid` position. For steady state the initial time is 0. In backward tracking the time is negative and in forward tracking the time is positive. In steady state the time coincides with the age of the particle. In transient state `T` is the time. To convert the time to age you have to subtract the initial time. 
+
+At the moment the output file of the gather mode is slightly different. This will change in future version but at this point the output of gather mode contains the following data:
+```
+Eid Sid X Y Z V T
+:
+-9 Eid Sid EXIT_REASON
+```
+where `V` is the magnitude of the velocity. 
 
 The `-9` pid denotes that this line holds information about the reason the particle terminated.
 
@@ -263,7 +272,7 @@ This is a list of reasons to terminate the tracing
 * **FAR_AWAY**: For some reason the particle was found during the particle tracking far away the domain.
 * **MAX_AGE**: The particle stopped because the age reached  the age limit
 * **ATTRACT**: The particle was captured by an attractor feature
-* **NO_REASON**: The particle stopped just because it could
+* **NO_REASON**: The particle stopped just because it could.
 
 
   
