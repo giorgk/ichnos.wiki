@@ -13,7 +13,7 @@ Make sure that the `matlab` folder of the [gwtools](https://github.com/UCD-GW-Ni
 
 ### Node file
 Read Node file and convert the data to [EPSG 3310](https://epsg.io/?q=3310). 
-By default C2VSim uses [EPSG 26910](https://epsg.io/?q=26910)
+By default, C2VSim uses [EPSG 26910](https://epsg.io/?q=26910)
 ```
 ND = readIWFM_Nodes(fullfile(c2vsim_path,'Preprocessor',"C2VSimFG_Nodes.dat"));
 [lat,lon] = projinv(projcrs(26910),ND(:,1), ND(:,2));
