@@ -15,6 +15,7 @@ The preparation of the mesh data is described [here](https://github.com/giorgk/i
 [See here](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh#domain-data)
 
 ## Velocity data
+This is going to be a long process!! :weary:
 ### Prerequisite steps
 Let's first do some preprocessing steps
 ```
@@ -139,11 +140,11 @@ end
 The next task is to identify which faces each element consists of and the direction of flow for each face. 
 This is a lengthy code which can be found in this [gist](https://gist.github.com/giorgk/65316efa9d6b520658f13268c87ad17b)
 
-The result of this is the variable `MSH_faces` which contains the face ids that compose each element. If the ids is negative then the flow direction is toward the element.
+The result of the above gist is the variable `MSH_faces` which contains the face ids that compose each element. If the id is negative then the flow direction is toward the element.
 
 Next we have to identify the face centers and the direction of the faces. This is another involved loop which can be found [here](https://gist.github.com/giorgk/ca8609773e4651bc96d557bcede27e26)
 
-The `face_CC_NRM` variable contains the coordinates of the faces centers and the normals
+The `face_CC_NRM` variable contains the coordinates of the faces centers and the normals.
 
 Next calculate the face areas
 ```
