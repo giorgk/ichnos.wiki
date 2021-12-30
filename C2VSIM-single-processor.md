@@ -1,14 +1,20 @@
 # [C2VSim (single processor)](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0)
 
-The following guide shows how to prepare the files first for a Steady state simulation and then for transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the ground surface. This is obviously not true and one should consider a steady state representation of the water table instead for top. 
+The following guide shows how to prepare the files for a Steady and transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the ground surface. This is obviously not true and one should consider a steady state representation of the water table instead for top. 
 
-In addition the following shows the input file preparation when a single processor is used for multi processor simulations check this [page]()
+In addition, the following shows the input file preparation when a single processor is used for multi processor simulations check this [page](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
 
 ## Setup C2VSim simulation
-The C2VSim can be downloaded from [here](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0). The download includes only the inputs and one need to run the model to create the outputs.
-Yet by default the velocity is not printed. To print the velocity field you need to set the filename under the parameter `VELOUTFL` under the main Groundwater input file. (For version 1 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`
+:x: I've found an error in the C2VSim simulation setup therefore the following paragraph has to be updated :x:
+The C2VSim can be downloaded from [here](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.
+Yet by default the velocity is not printed. To print the velocity field you need to set the filename under the parameter `VELOUTFL` under the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`
 
 ## Domain configuration
+Set up the paths
+```
+c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
+input_files_path = fullfile('path','to','input','files');
+```
 
 ### Domain outline
 For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain It has also been re-projected to 3310.
@@ -21,7 +27,7 @@ c2vsim_outline = shaperead('C2VsimMesh_Outline_3310.shp');
 Next we write the outline to the file after each subpolygon has been simplified. The simplify threshold requires some experimentation
 ```
 simplify_threshold = 1000;
-fid = fopen('c2vsimFG_outline.ich' ,'w');
+fid = fopen(fullfile(input_files_path, 'c2vsimFG_outline.ich') ,'w');
 for ii = 1:length(Xs)
     [xx,yy] = reducem(Xs{ii,1}', Ys{ii,1}', simplify_threshold);
     fprintf(fid, '%d %d\n',[length(xx) ispolycw(xx,yy)]);
@@ -55,25 +61,15 @@ Bottom_elev = (Strat(:,2) - sum(Strat(:,3:end),2)) * 0.3048;
 
 Write both top and bottom elevation data in one file
 ```
-fid = fopen('c2vsim_TopBottom.ich','w');
+fid = fopen(fullfile(input_files_path,'c2vsim_TopBottomCLOUD.ich'),'w');
+fprintf(fid, 'CLOUD\n');
+fprintf(fid, '%.2f %.2f\n', [3000, 3]);
 fprintf(fid, '%.3f %.3f %.4f %.4f\n', [X_3310 Y_3310 TopElev Bottom_elev]');
 fclose(fid);
 ```
 
 ### Processors polygons
-If the simulation is carried out on a single processor then the processor polys can be defined as the bounding box of the outline.
-Just to avoid any potential situation where points may lay on the lines we offset the polygon by some amount. It's not important how much.
-```
-offset = 1000;
-proc_poly = [min(Xs{1,1}) - offset min(Ys{1,1}) - offset; ...
-             min(Xs{1,1}) - offset max(Ys{1,1}) + offset; ...
-             max(Xs{1,1}) + offset max(Ys{1,1}) + offset; ...
-             max(Xs{1,1}) + offset min(Ys{1,1}) - offset];
-fid = fopen('c2vsim_Single_proc_poly.ich', 'w');
-fprintf(fid, '%d\n', 1);
-fprintf(fid, '%d %d\n', [0 size(proc_poly,1)]);
-fprintf(fid, '%.2f %.2f\n', proc_poly');
-fclose(fid);
+Processor polygons are not needed for single processing simulation
 ```
 
 ## Velocity field configuration
@@ -172,7 +168,7 @@ VEL_DATA = [...
 ```
 Last we can write the data to an ASCI file
 ```
-fid = fopen('c2vsim_SS_05_15_vel_000.ich','w');
+fid = fopen(fullfile(input_files_path,'c2vsim_SS_05_15_vel_000.ich'),'w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```

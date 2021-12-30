@@ -25,18 +25,28 @@ This pattern is repeated for all the polygons that the outline consist of.
 **It is highly recommended to keep the outline as simple as possible**.      
 
 ## Top and Bottom
-The top and bottom function are cloud of points. It is possible to define top and bottom as separate functions or as one function
+The top and bottom function can be a cloud of points or a mesh. It is possible to define top and bottom as separate functions or as one function
 
-If top and bottom are separate functions the two files are needed with the following format
+If top and bottom are separate functions then two files are needed with the following format
 ```
+TYPE
+[Radius Power] or [Npoints Nelem Radius]
 X1 Y1 V1
 X2 Y2 V2
 .  .  .
 .  .  .
+[id11 id12 id13
+id21 id22 id23
+.  .  .
+.  .  .
+]
 ```
-where X and Y are the coordinates of the cloud points and V is the elevation value.
-
-If top and bottom is defined on the same file then only one file is needed with the following format
+where </br>
+`TYPE` is either CLOUD or MESH2D </br>
+If the type is CLOUD the next line is `Radius Power` which correspond to the radius and power of the IDW interpolation. </br>
+For type MESH2D the next line is `Npoints Nelem Radius` where `Npoints` and `Nelem` is the number of nodes and elements of the mesh and Radius is a search distance.</br>
+`X` and `Y` are the coordinates of the points and `V` is the elevation value.
+If top and bottom is defined on the same file then only one file is needed and the coordinates should include an extra column with the bottom
 ```
 X1 Y1 T1 B1
 X2 Y2 T2 B2
@@ -44,8 +54,8 @@ X2 Y2 T2 B2
 .  .  .  .
 ```
 where T is the top and B the bottom elevation defined on point (X,Y). In that case Bottom options should be omitted.
-
-The second option is more efficient.
+The second option is more efficient.</br>
+When the type is MESH2D after the coordinates the mesh element ids should be listed. 
 
 ## ProcessorPolys and ExpandedPolys
 The format for both files is the same
