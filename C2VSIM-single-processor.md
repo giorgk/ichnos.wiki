@@ -1,13 +1,14 @@
 # [C2VSim (single processor)](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0)
 
-The following guide shows how to prepare the files for a Steady and transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the ground surface. This is obviously not true and one should consider a steady state representation of the water table instead for top. 
+The following guide shows how to prepare the files for a steady and transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the ground surface. This is obviously not true and one should consider a steady state representation of the water table instead for top. 
 
-In addition, the following shows the input file preparation when a single processor is used for multi processor simulations check this [page](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
+In addition, the following shows the input file preparation when a single processor is used. For multi processor simulations check this [page](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
 
 ## Setup C2VSim simulation
-:x: I've found an error in the C2VSim simulation setup therefore the following paragraph has to be updated :x:
-The C2VSim can be downloaded from [here](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.
-Yet by default the velocity is not printed. To print the velocity field you need to set the filename under the parameter `VELOUTFL` under the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`
+
+The C2VSim model can be downloaded from the [DWR repository](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.</br>
+Yet by default the velocity is not printed. To print the velocity field you need to set a filename for the `VELOUTFL` parameter of the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`.</br>
+ There are also two parameters that modify how the velocity is printed. The `FACTVROU` is a multiplier to the velocity that was set by default to 0.000022957. This has to be changed to `FACTVROU=1000.0`. The second parameter `UNITVROU` it is used only for displaying the correct units and does not affect the numeric values. Since we change the `FACTVROU=1000.0` for consistency reasons set `UNITVROU = 10^3FT/MON`. </br> (You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`). If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable number width.
 
 ## Domain configuration
 Set up the paths
@@ -17,7 +18,7 @@ input_files_path = fullfile('path','to','input','files');
 ```
 
 ### Domain outline
-For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain It has also been re-projected to 3310.
+For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain. It has also been re-projected to 3310.
 
 First we read the shapefile and split the polygon because the outline consists of several rings
 ```
@@ -37,13 +38,12 @@ fclose(fid);
 ```
 
 ### Top - Bottom function
-Since the top and bottom elevations are both defined on the same XY nodes we will write one file with both elevations.
+Since the top and bottom elevations are both defined on the same XY nodes we will write one file containing both elevations.
 
 In the following snippets we use functions from [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
 
 Read the Nodes where the elevation is set. 
 ```
-c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
 ND = readIWFM_Nodes(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Nodes.dat'));
 ```
 The coordinates of the original file are in the EPSG:26910. Here we convert them to EPSG:3310.
@@ -70,12 +70,11 @@ fclose(fid);
 
 ### Processors polygons
 Processor polygons are not needed for single processing simulation
-```
 
 ## Velocity field configuration
-Read the velocity output file. we use for that one of the Matlab functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
+To read the velocity output file, we use one of the Matlab functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools). Note that the last argument of the function is the  `FACTVROU` multiplier. The function will read and divide the velocity to convert it to `FT/MON`.
 ```
-VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
+VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4, 1000);
 ```
 The output is a structure that contains the coordinates of the 2D element barycenters where the velocity is defined. However, the coordinates are in ft as well as in a different projection system.
 ```
@@ -103,7 +102,7 @@ ND_ELEV(:,4) = ND_ELEV(:,3) - sum(Strat(:,7:8),2)*0.3048;
 ND_ELEV(:,5) = ND_ELEV(:,4) - sum(Strat(:,9:10),2)*0.3048;
 ```
 
-Then calculate the elevation of the element barycenters, the diameter and the ratio.
+Then calculate the elevation of the element barycenters, the element diameter and the ratio between xy/z element extend.
 
 In addition, the following loop calculates some other quantities that will be used for the velocity conversion.
 In particular, we calculate i) the average distance between the element barycenter and the node elements and ii) the element area.
@@ -122,30 +121,15 @@ for ii = 1:size(msh,1)
         MSH_ELEV(ii,j) = (t + b)/2;
         av_thick(ii,j) =  mean(ND_ELEV(msh(ii,2:nv+1),j) - ND_ELEV(msh(ii,2:nv+1),j+1));
     end
-
     DIAM(ii,1) = max(pdist([X_3310(msh(ii,2:nv+1)) Y_3310(msh(ii,2:nv+1))]));
-    
-    av_dist(ii,1) = mean(sqrt((X_3310(msh(ii,2:nv+1))-BCX_3310(ii,1)).^2 + ...
-        (Y_3310(msh(ii,2:nv+1))-BCY_3310(ii,1)).^2));
-    elem_area(ii,1) = polyarea(X_3310(msh(ii,2:nv+1)), Y_3310(msh(ii,2:nv+1)));
 end
 ```
 
-Convert the velocity units from AC-FT/month to m^3/day.
+Convert the velocity units from FT/MON to m/day.
 ```
-days_per_month = mean(eomday(VelOut.YMD(385:504,1), VelOut.YMD(385:504,2)));
-Vx_av = 1233.48 .* Vx_av ./ days_per_month;
-Vy_av = 1233.48 .* Vy_av ./ days_per_month;
-Vz_av = 1233.48 .* Vz_av ./ days_per_month;
-```
-
-Next we have to convert the velocities to m/day. For the z component of the velocity this is straightforward as the z flow volume can be divided by the element area. For the x and y components we can only approximate the flow volume as there is not a definite cross-section that corresponds to the x and y direction.
-
-We will approximate the cross-section by using the average element thickness and the average distance between the barycenter and the element nodes. 
-```
-Vx_av = Vx_av ./ (2.*av_dist.*av_thick);
-Vy_av = Vy_av ./ (2.*av_dist.*av_thick);
-Vz_av = Vz_av ./ elem_area;
+Vx_av = Vx_av .* (0.3048/30.437);
+Vy_av = Vy_av .* (0.3048/30.437);
+Vz_av = Vz_av .* (0.3048/30.437);
 ```
 
 The velocity values, especially the z components are very small e.g. 10^-5. Therefore, we will multiply the values with a very large constant multiplier. During particle tracking we have to reverse this by setting the multiplier equal to `1/mult`. 
@@ -175,12 +159,13 @@ fclose(fid);
 
 Using ASCII file has the advantage that we can easily examine the printed files. Yet the loading times are quite large for very large velocity fields. To reduce the loading times we can print the data in an efficient HDF5 format as follows:
 ```
-h5create('c2vsim_SS_05_15_000.h5','/XYZDR',[size(VEL_DATA,1) 5], 'Datatype','single');
-h5write('c2vsim_SS_05_15_000.h5', '/XYZDR', VEL_DATA(:,[1 2 3 5 6]));
-h5create('c2vsim_SS_05_15_000.h5','/PROC',[size(VEL_DATA,1) 1], 'Datatype','uint32');
-h5write('c2vsim_SS_05_15_000.h5', '/PROC', VEL_DATA(:,4));
-h5create('c2vsim_SS_05_15_000.h5','/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','single');
-h5write('c2vsim_SS_05_15_000.h5', '/VXYZ', VEL_DATA(:,[7 8 9]));
+fname = fullfile(input_files_path,'c2vsim_SS_05_15_000.h5');
+h5create(fname,'/XYZDR',[size(VEL_DATA,1) 5], 'Datatype','single');
+h5write(fname, '/XYZDR', VEL_DATA(:,[1 2 3 5 6]));
+h5create(fname,'/PROC',[size(VEL_DATA,1) 1], 'Datatype','uint32');
+h5write(fname, '/PROC', VEL_DATA(:,4));
+h5create(fname,'/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','single');
+h5write(fname, '/VXYZ', VEL_DATA(:,[7 8 9]));
 ```
 
 ## Initial particle positions
@@ -210,7 +195,7 @@ particleData = [particleData; ...
 
 Print the particles to a file.
 ```
-fid = fopen('CV_particles.ich','w');
+fid = fopen(fullfile(input_files_path,'CV_particles.ich'),'w');
 fprintf(fid, '# Test particle file\n');
 fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f\n', particleData');
@@ -227,21 +212,22 @@ well_data = [ (100:100:300)' well_locations wtop - 10 wtop - 60 8022*ones(length
 ```
 Write the data to file. We will release 20 particles per well organized into 4 layers at a distance of 10 m from the `x,y` well location
 ```
-fid = fopen('CV_wells.ich','w');
+fid = fopen(fullfile(input_files_path,'CV_wells.ich'),'w');
 fprintf(fid, '# Test well file\n');
 fprintf(fid, '#\n');
-fprintf(fid, '# These wells are all located in the TLB region\n');
+fprintf(fid, '# Cloud point tutorial\n');
 fprintf(fid, '# Npart Nlay Rad\n');
-fprintf(fid, '%d %d %.2f\n', [20 4 10.0]); 
+fprintf(fid, '%d %d %.2f\n', [25 5 10.0]); 
 fprintf(fid, '# Eid X Y T B RT\n');
 fprintf(fid, '%d %.3f %.3f %.3f %.3f %.1f\n', well_data');
+fclose(fid);
 ```
 
 ## Run and post process
 To run the code set up the two configuration files the [model](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config.ini) 
 and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). 
 
-For the step configuration we will set a large number for the `StepSizeTime` and 0 for the `nStepsTime`so that we can control the step size without taking into account the field velocity speed.
+For the step configuration we will set a large number for the `StepSizeTime` and 0 for the `nStepsTime` so that we can control the step size without taking into account the field velocity speed.
 
 Then run the code as:
 ```
