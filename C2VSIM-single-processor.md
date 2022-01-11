@@ -261,6 +261,11 @@ In the next figure we focus on one of the locations where we release 4 streamlin
 
  <img src="img/img2.png" alt="Streamlines around well" width="500"/>
 
+:construction:</br>
+The remaining is under construction</br>
+:construction:
+
+
  ## Transient state
  In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will not use the entire CV area but a small part of it. This will reduce the size of the files and make the data loading a bit faster.
 
