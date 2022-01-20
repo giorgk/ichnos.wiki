@@ -150,14 +150,18 @@ VEL_DATA = [...
     reshape(Vz_av, nvel_p, 1)*mult ... % VZ
 ];
 ```
-Last we can write the data to an ASCI file
+Last we can write the data as
+* ASCII
 ```
 fid = fopen(fullfile(input_files_path,'c2vsim_SS_05_15_vel_000.ich'),'w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```
+Using ASCII file has the advantage that we can easily examine the printed files. Yet the loading times are quite large for very large velocity fields. 
 
-Using ASCII file has the advantage that we can easily examine the printed files. Yet the loading times are quite large for very large velocity fields. To reduce the loading times we can print the data in an efficient HDF5 format as follows:
+* HDF5
+
+HDF5 format reduces the loading times and we can print the data in an efficient HDF5 format as follows:
 ```
 fname = fullfile(input_files_path,'c2vsim_SS_05_15_000.h5');
 h5create(fname,'/XYZDR',[size(VEL_DATA,1) 5], 'Datatype','single');
@@ -166,6 +170,56 @@ h5create(fname,'/PROC',[size(VEL_DATA,1) 1], 'Datatype','uint32');
 h5write(fname, '/PROC', VEL_DATA(:,4));
 h5create(fname,'/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','single');
 h5write(fname, '/VXYZ', VEL_DATA(:,[7 8 9]));
+```
+
+## Graph file
+The following is optional but recommended. It will create a file that shows the connectivity of the cloud. Then every time step algorithm will search for the nearest point and use only the connected points to the nearest point for interpolation.
+
+Let's create the 2D connection graph of the mesh. For each element we will make a list of the elements that that is connected
+```
+msh_v = msh(:,2:5); % Isolate the mesh vertices
+clear msh_graph
+msh_graph{size(msh,1),1} = [];
+for ii = 1:size(msh,1)
+    nd = msh_v(ii,:);
+    nd(:, nd == 0) = [];
+    con_elem = [];
+    for jj = 1:length(nd)
+        [II, JJ] = find(msh_v == nd(jj));
+        con_elem = [con_elem;II];
+    end
+    con_elem = unique(con_elem);
+    con_elem(con_elem == ii,:) = [];
+    msh_graph{ii,1} = con_elem;
+end
+```
+Each velocity node in the 3D cloud depends on the nodes of the elements of the same layer, the layer above and the layer below.
+```
+clear mesh3D_graph
+mesh3D_graph{size(msh,1),4} = [];
+for ii = 1:size(msh,1)
+    for jj = 1:4
+        if jj == 1
+            mesh3D_graph{ii,jj} = [jj*nel+ii; (jj-1)*nel+msh_graph{ii}; jj*nel+msh_graph{ii}];
+        elseif jj == 4
+            mesh3D_graph{ii,jj} = [(jj-2)*nel+ii; (jj-2)*nel+msh_graph{ii}; (jj-1)*nel+msh_graph{ii}];
+        else
+            mesh3D_graph{ii,jj} = [(jj-2)*nel+ii; jj*nel+ii; ...
+                (jj-2)*nel+msh_graph{ii}; (jj-1)*nel+msh_graph{ii}; jj*nel+msh_graph{ii}];
+        end
+    end
+end
+```
+Reshape and print the file
+```
+mesh3D_graph = reshape(mesh3D_graph, nvel_p, 1);
+fid = fopen(fullfile(input_files_path, 'c2vsim_SS_05_15_000.grph'), 'w');
+for ii = 1:length(mesh3D_graph)
+    fprintf(fid, '%d', length(mesh3D_graph{ii}));
+    fprintf(fid, ' %d', mesh3D_graph{ii});
+    fprintf(fid, '\n');
+end
+fclose(fid);
 ```
 
 ## Initial particle positions

@@ -214,6 +214,7 @@ In HDF5 format all the data are printed into one file under different dataset na
 - **Power**: The velocities are defined as a cloud of 3D points. This parameter is the power of [IDW](https://en.wikipedia.org/wiki/Inverse_distance_weighting).
 - **InitDiameter**: This is the search radius of the IDW interpolation. However, during particle tracking this changes depending on the density of velocity points found around the particle. The algorithm needs a starting value. This value should be set so that even in the coarser areas at least 3-4 velocity points can be found.
 - **InitRatio**: It is the ratio between the elements diameter and z extend. This should be close to an average ratio. It is used only as a starting value and it will be ignored afterwards.
+- **UseGraph**: It is possible to use a graph with the cloud connectivity. This has the advantage that the IDW interpolation will always use fewer and the correct points from the cloud. The downside is that requires the preparation of a rather complicated file especially in multi-processor simulations.
 
 The section should look like the following:
 ```
