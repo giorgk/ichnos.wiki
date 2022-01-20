@@ -39,7 +39,11 @@ end
 ```
 <img src="img/cv_split_4_subdomains.png" alt="URFs for well 4" width="200"/>
 
-The velocity points are then associated with a processor id. However, for practical reasons each processor contains a number of points that lie around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
+The velocity points are then associated with a processor id.
+
+
+#### **Point Cloud without Graph** 
+ For Cloud Type without graph each processor contains a number of points that lie around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
 
 In our example we set the buffer width to 5 km. The extended polygons are the calculated as
 ```
@@ -98,6 +102,7 @@ for ii = 1:length(proc_poly)
     VEL_DATA(in,4) = ii - 1;
 end
 ```
+#### **Point Cloud without Graph** 
 Next we can write the data as either ASCII or HDF5  
 - ASCII 
 ```
@@ -120,6 +125,68 @@ for ii = 1:length(ext_poly)
     h5write(['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.h5'], '/VXYZ', VEL_DATA(in,[7 8 9]));
 end
 ```
+
+#### **Point Cloud with Graph** 
+In multi-processing the generation of a graph is a bit complex because we have to reassign the ids of the nodes. However, we do not need to assign a buffer for an extended polygon as the following loop takes care of that. The loop has many nested loops and it is quite time consuming.
+```
+for ii = 1:length(proc_poly)
+    % find the velocity nodes in the processor ii
+    idx = find(inpolygon(VEL_DATA(:,1), VEL_DATA(:,2), proc_poly(ii,1).x, proc_poly(ii,1).y));
+    %Find 2 layers of nodes around those points
+    idx1 = [];
+    for j = 1:length(idx)
+        idx1 = [idx1;mesh3D_graph{idx(j)}];
+    end
+    idx1 = unique(idx1);
+    idx2 = [];
+    for j = 1:length(idx1)
+        idx2 = [idx2;mesh3D_graph{idx1(j)}];
+    end
+    idx2 = unique(idx2);
+    proc_VEL_DATA = VEL_DATA(idx2,:);
+    % find the processor ids for each velocity node
+    for k = 1:length(proc_poly)
+        in = inpolygon(proc_VEL_DATA(:,1), proc_VEL_DATA(:,2), proc_poly(k,1).x, proc_poly(k,1).y);
+        proc_VEL_DATA(in,4) = k-1;
+    end
+    
+    % reassign the graphs
+    proc_graph = [];
+    proc_graph{length(idx2), 1} = [];
+    for j = 1:length(idx2)
+        for k = 1:length(mesh3D_graph{idx2(j)})
+            new_idx = find(idx2 == mesh3D_graph{idx2(j)}(k));
+            proc_graph{j,1} = [proc_graph{j,1};new_idx];
+        end
+    end
+    
+    % Print the velocity file
+    fn = fullfile(input_files_path, ['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.h5']);
+    if exist(fn,'file') == 2
+        delete(fn);
+    end
+    
+    Ndata = size(proc_VEL_DATA,1);
+    
+    h5create(fn,'/XYZDR',[Ndata 5], 'Datatype','single');
+    h5write(fn, '/XYZDR', proc_VEL_DATA(:,[1 2 3 5 6]));
+    h5create(fn,'/PROC',[Ndata 1], 'Datatype','uint32');
+    h5write(fn, '/PROC', proc_VEL_DATA(:,4));
+    h5create(fn,'/VXYZ',[Ndata 3], 'Datatype','single');
+    h5write(fn, '/VXYZ', proc_VEL_DATA(:,[7 8 9]));
+    
+    % Print the Graph file
+    fid = fopen(fullfile(input_files_path, ['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.grph']), 'w');
+    for jj = 1:length(proc_graph)
+        fprintf(fid, '%d', length(proc_graph{jj}));
+        fprintf(fid, ' %d', proc_graph{jj});
+        fprintf(fid, '\n');
+    end
+    fclose(fid);
+    
+end
+```
+
 
 ## Initial particle positions
 In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them forward starting 10 m below the ground surface and stop after 100 years of simulation. The following code generates particles that are at least 5 km apart.
@@ -174,6 +241,7 @@ C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_confi
 ```
 The number after the `-n` argument is the number of processors to use. Needless to say that this number has to be consistent with the input files.
 
+### Output without graph
 The output of particle tracking code after finishing reading the input files will be similar to this.
 ```
 Tracing particles...
@@ -201,6 +269,9 @@ In this example we set the option `ParticlesInParallel = 300` under the section 
 In the above output we see a warning that only 2 points were found in the vicinity of the current particle position. This warning requires further examination. For example in our case we clearly see that more than 3 points lie inside the circle with 3 km diameter. The algorithm however found only 2 because the particle position was very close to the top boundary and only 2 velocity points were close to that elevation. In this case the initial diameter should not be changed.
 
 <img src="img/warning_example.png" alt="URFs for well 4" width="400"/>
+
+### Output with graph
+Using graph the initial diameter is not used and therefore there is no need for guessing an appropriate value.
 
 ### Gather mode
 Up to this point each processor has printed the particle trajectories in separate files. Nevertheless, there are particles that their trajectories have been printed in multiple files.

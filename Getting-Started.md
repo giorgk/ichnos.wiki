@@ -12,8 +12,6 @@ The input data depend on the structure type. Here we have grouped the data prepa
 The data preparation is slightly different depending on the number of processors used.
 ### Examples based on C2VSim
 - [C2VSim single processor](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor)
-
-:x: I've found an error in the C2VSim simulation setup therefore the following guides have to be updated :x:
 - [C2VSim multi processor](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
 - [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
 
