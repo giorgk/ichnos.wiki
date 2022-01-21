@@ -1,6 +1,6 @@
 C2VSIM multiprocessor
 
-Before preparing the input data there is a setup step for the C2VSim. This is identical to single processing and it is described [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation).
+Before preparing the input data setup the C2VSim. This is identical to single processing and it is described [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation).
 
 ## Domain configuration
 ### Domain outline
@@ -43,7 +43,7 @@ The velocity points are then associated with a processor id.
 
 
 #### **Point Cloud without Graph** 
- For Cloud Type without graph each processor contains a number of points that lie around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
+ For **Cloud** type without graph, each processor contains a number of points that lie inside and around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
 
 In our example we set the buffer width to 5 km. The extended polygons are the calculated as
 ```
@@ -71,7 +71,7 @@ axis off
 Last we can print the data into the files
 - Processor polygon file
 ```
-fid = fopen('c2vsim_4proc_polys.ich', 'w');
+fid = fopen(fullfile(input_files_path, 'c2vsim_4proc_polys.ich'), 'w');
 fprintf(fid,'%d\n', length(proc_poly));
 for ii = 1:length(proc_poly)
    fprintf(fid, '%d %d\n', [ii-1 length(proc_poly(ii,1).x)]); 
@@ -79,9 +79,9 @@ for ii = 1:length(proc_poly)
 end
 fclose(fid);
 ```
-- Extended polygon file
+- Extended polygon file (In the current version this is not use)
 ```
-fid = fopen('c2vsim_4ext_polys.ich', 'w');
+fid = fopen(fullfile(input_files_path, 'c2vsim_4ext_polys.ich'), 'w');
 fprintf(fid,'%d\n', length(ext_poly));
 for ii = 1:length(ext_poly)
    fprintf(fid, '%d %d\n', [ii-1 length(ext_poly(ii,1).x)]); 
@@ -127,7 +127,7 @@ end
 ```
 
 #### **Point Cloud with Graph** 
-In multi-processing the generation of a graph is a bit complex because we have to reassign the ids of the nodes. However, we do not need to assign a buffer for an extended polygon as the following loop takes care of that. The loop has many nested loops and it is quite time consuming.
+In multi-processing the generation of a graph is a bit complex because we have to reassign the ids of the nodes. However, we do not need to assign a buffer for an extended polygon as the following loop takes care of that. The loop has many nested loops and it is quite time-consuming. But you need to do it only once.
 ```
 for ii = 1:length(proc_poly)
     % find the velocity nodes in the processor ii
@@ -189,7 +189,7 @@ end
 
 
 ## Initial particle positions
-In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them forward starting 10 m below the ground surface and stop after 100 years of simulation. The following code generates particles that are at least 5 km apart.
+In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them backwards starting 50 and 100 m below the ground surface. The following code generates particles that are at least 5 km apart.
 ```
 nParticles = 1000;
 min_dist = 5000;
@@ -221,23 +221,31 @@ end
 Next we calculate the starting elevation
 ```
 Ftop = scatteredInterpolant(X_3310, Y_3310, TopElev, 'linear');
+Fbot = scatteredInterpolant(X_3310, Y_3310, Bottom_elev, 'linear');
 pTop = Ftop(particles(:,1),particles(:,2));
-particles(:,3) = pTop - 10;
+pBot = Fbot(particles(:,1),particles(:,2));
+idx = find(pTop - 100 > pBot);
+particles(idx,3) = pTop(idx) - 50; 
+particles(idx,4) = pTop(idx) - 100;
+idx = find(pTop - 100 < pBot);
+particles(idx,3) = pBot(idx) +10;
+particles(idx,4) = (pTop(idx) + pBot(idx))/2;
+particles = [particles(:,[1 2 4]); particles(:,[1 2 3])];
 ```
 and last we write them to a file
 ```
-fid = fopen('CV_scattered_particles.ich','w');
-fprintf(fid, '# Scatter particles 10m below gse\n');
+fid = fopen(fullfile(input_files_path,'CV_scattered_particles.ich'),'w');
+fprintf(fid, '# Scattered particles 50 and 100 m below gse\n');
 fprintf(fid, '#\n');
-fprintf(fid, '%d %d %.3f %.3f %.3f\n', [ones(size(particles,1),1) [1:size(particles,1)]' particles]');
+fprintf(fid, '%d %d %.3f %.3f %.3f 0\n', [ones(size(particles,1),1) [1:size(particles,1)]' particles]');
 fclose(fid);
 ```
 ## Run particle tracking
-To run the code we set up the [model]() and [velocity]() configuration files. (The links point to the files).
-
+To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_config_multi.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_config_multi.ini) 
+and the velocity configuration file [c2vsim_CLOUD_vf_mulit.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_vf_mulit.ini).
 To run the code in parallel use the following command
 ```
-C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_config_multi.ini
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_CLOUD_config_multi.ini
 ```
 The number after the `-n` argument is the number of processors to use. Needless to say that this number has to be consistent with the input files.
 

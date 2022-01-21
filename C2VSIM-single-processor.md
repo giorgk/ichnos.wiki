@@ -6,9 +6,13 @@ In addition, the following shows the input file preparation when a single proces
 
 ## Setup C2VSim simulation
 
-The C2VSim model can be downloaded from the [DWR repository](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.</br>
-Yet by default the velocity is not printed. To print the velocity field you need to set a filename for the `VELOUTFL` parameter of the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`.</br>
- There are also two parameters that modify how the velocity is printed. The `FACTVROU` is a multiplier to the velocity that was set by default to 0.000022957. This has to be changed to `FACTVROU=1000.0`. The second parameter `UNITVROU` it is used only for displaying the correct units and does not affect the numeric values. Since we change the `FACTVROU=1000.0` for consistency reasons set `UNITVROU = 10^3FT/MON`. </br> (You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`). If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable number width.
+The C2VSim model can be downloaded from the [DWR repository](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.
+
+By default, the velocity is not printed. To print the velocity field you need to set a filename for the `VELOUTFL` parameter of the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`.
+
+ There are also two parameters that modify how the velocity is printed. The `FACTVROU` is a multiplier to the velocity that was set by default to 0.000022957. This has to be changed to `FACTVROU=1000.0`. The second parameter `UNITVROU` it is used only for displaying the correct units and does not affect the numeric values. Since we change the `FACTVROU=1000.0` for consistency reasons set `UNITVROU = 10^3FT/MON`. 
+
+You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`. If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable number width.
 
 ## Domain configuration
 Set up the paths
@@ -20,12 +24,12 @@ input_files_path = fullfile('path','to','input','files');
 ### Domain outline
 For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain. It has also been re-projected to 3310.
 
-First we read the shapefile and split the polygon because the outline consists of several rings
+First we read the shapefile and split the polygon because the outline consists of several rings.
 ```
 c2vsim_outline = shaperead('C2VsimMesh_Outline_3310.shp'); 
 [Xs, Ys] = polysplit(c2vsim_outline.X, c2vsim_outline.Y);
 ```  
-Next we write the outline to the file after each subpolygon has been simplified. The simplify threshold requires some experimentation
+Next we write the outline to the file after each subpolygon has been simplified. The simplify threshold requires some experimentation.
 ```
 simplify_threshold = 1000;
 fid = fopen(fullfile(input_files_path, 'c2vsimFG_outline.ich') ,'w');
@@ -102,12 +106,7 @@ ND_ELEV(:,4) = ND_ELEV(:,3) - sum(Strat(:,7:8),2)*0.3048;
 ND_ELEV(:,5) = ND_ELEV(:,4) - sum(Strat(:,9:10),2)*0.3048;
 ```
 
-Then calculate the elevation of the element barycenters, the element diameter and the ratio between xy/z element extend.
-
-In addition, the following loop calculates some other quantities that will be used for the velocity conversion.
-In particular, we calculate i) the average distance between the element barycenter and the node elements and ii) the element area.
-
-
+Then calculate the elevation of the element barycenters, the element diameter and the ratio between xy/z element extend and the average element thickness
 ```
 msh = readIWFM_Elements(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Elements.dat'), 32537, 142);
 for ii = 1:size(msh,1)
@@ -278,14 +277,14 @@ fclose(fid);
 ```
 
 ## Run and post process
-To run the code set up the two configuration files the [model](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config.ini) 
-and the [velocity](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_vf_config.ini). 
+To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_config.ini) 
+and the velocity configuration file [c2vsim_CLOUD_vf.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_vf.ini).
 
 For the step configuration we will set a large number for the `StepSizeTime` and 0 for the `nStepsTime` so that we can control the step size without taking into account the field velocity speed.
 
 Then run the code as:
 ```
-ichnos.exe -c c2vsim_config.ini
+ichnos.exe -c c2vsim_CLOUD_config.ini
 ``` 
 
 To read the results in matlab you can use one of the functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
@@ -319,6 +318,11 @@ In the next figure we focus on one of the locations where we release 4 streamlin
 The remaining is under construction</br>
 :construction:
 
+:x:
+
+The following guide requires update!!!!!! Do not follow
+
+:x:
 
  ## Transient state
  In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will not use the entire CV area but a small part of it. This will reduce the size of the files and make the data loading a bit faster.
