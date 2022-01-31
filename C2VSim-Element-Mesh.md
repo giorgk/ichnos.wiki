@@ -91,96 +91,37 @@ fclose(fid);
 ## Velocity data
 First read the Velocity
 ```
-VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
+VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4, 1000);
 ```
-Calculate the element and face areas. These will be used later
-```
-el_area = zeros(size(MSH,1),1);
-face_area = zeros(size(MSH,1),4);
-BC_elem = zeros(size(MSH,1),2);
-for ii = 1:size(MSH,1)
-    n = 4;
-    if MSH(ii,4) == 0
-        n = 3;
-    end
-    BC_elem(ii,:) = [mean(ND_3310(MSH(ii,1:n),1)) mean(ND_3310(MSH(ii,1:n),2))];
-    el_area(ii,1) = polyarea(ND_3310(MSH(ii,1:n),1), ND_3310(MSH(ii,1:n),2));
-    
-    bc_lay = mean(Lay(MSH(ii,1:n),:));
-    bc_lay = abs(diff(bc_lay));
-    
-    tmp_area = zeros(length(bc_lay),1);
-    for j = 1:n
-        dst = pdist([BC_elem(ii,:); ND_3310(MSH(ii,j),:)]);
-        nd_lay = abs(diff(Lay(MSH(ii,j),:)));
-        xx = [0 dst dst 0];
-        for ilay = 1:length(bc_lay)
-            yy = [0 0 nd_lay(ilay) bc_lay(ilay)];
-            tmp_area(ilay,1) = tmp_area(ilay,1) + polyarea(xx,yy);
-        end
-    end
-    face_area(ii,:)  = 2*tmp_area'/(n-1);
-end
-```
-We will also calculate the specific yield to set it as the aquifer porosity.
-Read the parameters.
 
+Create an average velocity flow field for the last decade of the simulation
 ```
-GW_param = readIWFM_Node_Param(fullfile(c2vsim_path,'Simulation','Groundwater','C2VSimFG_Groundwater1974.dat'));
-```
-The groundwater parameters are defined on the nodes. Therefore, we have to distribute them to the elements. To do so we need to get the node weights
-```
-GB_bud_info = h5info(fullfile(c2vsim_path, 'Results','C2VSimFG_GW_ZBudget.hdf'));
-ElemNodesAreas = h5read(GB_bud_info.Filename,...
-    [GB_bud_info.Groups(1).Name GB_bud_info.Name GB_bud_info.Groups(1).Datasets(16).Name])';
-```
-Distribute the specific yield to elements
-```
-SY_elem = zeros(size(MSH,1),4);
-for ii = 1:size(ND_3310,1)
-    [elems, JJ] = find(MSH == ii);
-    nd_area = zeros(length(elems),1);
-    for j = 1:length(elems)
-        nd_area(j,1) = ElemNodesAreas(elems(j),JJ(j));
-    end
-    nd_area = nd_area./sum(nd_area);
-    for j = 1:length(elems)
-        SY_elem(elems(j),:) = SY_elem(elems(j),:) + GW_param.PN(ii,:)*nd_area(j);
-    end
+for ii = 1:size(VelOut.VX,3)
+    Vx_av(:,ii) = mean(VelOut.VX(:,385:504,ii),2);
+    Vy_av(:,ii) = mean(VelOut.VY(:,385:504,ii),2);
+    Vz_av(:,ii) = mean(VelOut.VZ(:,385:504,ii),2);
 end
 ```
-Convert the velocity from `acft/month` to `m/day`
+Convert the velocity units from FT/MON to m/day.
 ```
-start_date = datetime(1973,10,1);
-tm = start_date + calmonths(0:503)';
-ndays = eomday(year(tm), month(tm));
-
-for ii = 1:4
-    VX_lay{ii,1} = (((1233.48 * VelOut.VX(:,:,ii))./face_area(:,ii))'./ndays)'./SY_elem(:,ii);
-    VY_lay{ii,1} = (((1233.48 * VelOut.VY(:,:,ii))./face_area(:,ii))'./ndays)'./SY_elem(:,ii);
-    VZ_lay{ii,1} = (((1233.48 * VelOut.VZ(:,:,ii))./el_area)'./ndays)'./SY_elem(:,ii);
-end
+Vx_av = Vx_av .* (0.3048/30.437);
+Vy_av = Vy_av .* (0.3048/30.437);
+Vz_av = Vz_av .* (0.3048/30.437);
 ```
-Calculate a steady state velocity of the last decade
+Prepare and reshape the data for printing:
 ```
-VX_SS = zeros(size(VelOut.VX,1), size(VelOut.VX,3));
-VY_SS = zeros(size(VelOut.VX,1), size(VelOut.VX,3)); 
-VZ_SS = zeros(size(VelOut.VX,1), size(VelOut.VX,3)); 
-for ii = 1:4
-    VX_SS(:,ii) = mean(VX_lay{ii,1}(:,385:504),2);
-    VY_SS(:,ii) = mean(VY_lay{ii,1}(:,385:504),2);
-    VZ_SS(:,ii) = mean(VZ_lay{ii,1}(:,385:504),2);
-end
+nvel_p = size(Vz_av,1)*size(Vz_av,2);
+mult = 1000000;
+VEL_DATA = [
+    reshape(Vx_av, nvel_p, 1)*mult ... % VX
+    reshape(Vy_av, nvel_p, 1)*mult ... % VY
+    reshape(Vz_av, nvel_p, 1)*mult ... % VZ
+];
 ```
-Format and write velocity to input files
+Print the velocity file
 ```
-VXYZ = [reshape(VX_SS, size(VX_SS,1)*size(VX_SS,2),1)...
-        reshape(VY_SS, size(VY_SS,1)*size(VY_SS,2),1)...
-        reshape(VZ_SS, size(VZ_SS,1)*size(VZ_SS,2),1)
-        ];
-
-mult = 0.000001;
 fid = fopen(fullfile(input_files_path,'c2vsim_VelELEM_SS_000.ich'),'w');
-fprintf(fid,'%.5f %.5f %.5f\n', [VXYZ/mult]');
+fprintf(fid,'%.3f %.3f %.3f\n', VEL_DATA');
 fclose(fid);
 ```
+

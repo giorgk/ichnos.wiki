@@ -222,8 +222,8 @@ The `C1 C2 ...` ids point to the rows of this file, while the `V1 V2 ...` point 
 
 
 ## MESH2D 
-In the case of IWFM `XYZType` there are 3 files that have to be prepared
-### Nodes file
+In the case of MESH2D support structure type there are 3 files that have to be prepared
+### Node file
 ```
 X Y
 ```
