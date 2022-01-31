@@ -209,7 +209,7 @@ for ii = 1:size(msh,1)
     end
 end
 ```
-Reshape and print the file
+Reshape and print the file. ([see here for details](https://github.com/giorgk/ichnos/wiki/File-formats#graph))
 ```
 mesh3D_graph = reshape(mesh3D_graph, nvel_p, 1);
 fid = fopen(fullfile(input_files_path, 'c2vsim_SS_05_15_000.grph'), 'w');
