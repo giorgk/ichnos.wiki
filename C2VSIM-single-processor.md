@@ -214,8 +214,9 @@ Reshape and print the file
 mesh3D_graph = reshape(mesh3D_graph, nvel_p, 1);
 fid = fopen(fullfile(input_files_path, 'c2vsim_SS_05_15_000.grph'), 'w');
 for ii = 1:length(mesh3D_graph)
-    fprintf(fid, '%d', length(mesh3D_graph{ii}));
-    fprintf(fid, ' %d', mesh3D_graph{ii});
+    fprintf(fid, '%.2f %.2f %.2f', VEL_DATA(ii,1:3));
+    fprintf(fid, ' %d %d', [length(mesh3D_graph{ii}) 1]);
+    fprintf(fid, ' %d', [mesh3D_graph{ii}' ii]-1);
     fprintf(fid, '\n');
 end
 fclose(fid);

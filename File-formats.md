@@ -139,10 +139,15 @@ Besides the total number of particles released, these two parameters define the 
 
 
 # Velocity
-## Steady state
+The format of the velocity files depends on the support structure whether the velocity is steady state or transient and the file type e.g. ASCII or HDF5.
+
+## CLOUD
+This is used when the velocity of the medium is defined on a cloud of points. 
+
+### Steady state
+In Steady state we can print the velocities all in one file. 
 - ASCII format
 
-The format of the steady state velocity file is the following
 ```
 X Y Z PROC DIAM RATIO VX VY VZ 
 ```
@@ -161,7 +166,7 @@ where:
 
 - HDF5 format
 
-For HDF5 format the file should contain 3 datasets with the following configuration
+For HDF5 format the file should contain 3 datasets as follows:
 
 `XYZDR` : is a dataset with size `np x 5` of type float. `np` is the number of point cloud and 5 is the number of columns that correspond to `X Y Z DIAM RATIO`.
 
@@ -169,11 +174,11 @@ For HDF5 format the file should contain 3 datasets with the following configurat
 
 `VXYZ` : is a dataset with size `np x 3` of type float. The 3 columns correspond to `VX VY VZ`.
 
-## Transient state
+### Transient state
 - ASCII format
 
 In the transient state the velocity data are printed into 4 files.
-### XYZ file
+#### **XYZ** file
 The name of this file should follow the naming convention `Prefix_XYZ_#####.ext` (see more [here](https://github.com/giorgk/ichnos/wiki#transient-state)).
 The format of the file is the following:
 ```
@@ -181,7 +186,7 @@ X Y Z PROC DIAM RATIO
 ```
 See above for the variable explanations
 
-### VX, VY, VZ files
+#### **VX, VY, VZ** files
 The names of these files should follow the naming convention `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext`.
 
 Each file contains a 2D array where the rows correspond to the points of the XYZ file and the columns to the time steps. e.g:
@@ -192,11 +197,31 @@ V21 V22 V23 ...
 where `V11` is the velocity component of the point at the first row of XYZ file and the first time step.
 
 - HDF5 format
+
 In HDF5 format all the data are written in one file that follow the naming style of the [steady state](https://github.com/giorgk/ichnos/wiki#steady-state).
 
 In transient state however there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the number of time steps. The type of the data should be float.  
 
-## IWFM 
+### GRAPH
+It is possible to supply a graph file so that the IDW interpolation does not use the interpolated points based on the distance. The Graph file shows how the cloud points are connected. Then the algorithm will search for the closest point and use only the connected nodes during the interpolation.
+
+The format of the graph file is as follows
+```
+X Y Z Ncell Nvel C1 C2 C3 ... V1 V2
+```
+where </br>
+`X Y Z` are the coordinates of the point/element </br>
+`Ncell` is the number of points/elements that are connected with this row point/element. </br>
+`Nvel` is the number of velocity points that are associated with this point/element. </br>
+`C1 C2 ...` are the ids of the points/elements that this point/element is connected to. </br>
+`V1 C2 ...` are the ids of the velocity points that are associated with this point/element. </br>
+
+While it may seem redundant to print the coordinates in both files the velocity and the graph. However, this is because it is possible that each row of the graph file it may not necessarily represent a point but an element. In that case the coordinates correspond to the barycenter of the element and each element may contain more than one velocity points. e.g for higher than linear order elements.
+
+The `C1 C2 ...` ids point to the rows of this file, while the `V1 V2 ...` point to the ids of the velocity file.
+
+
+## MESH2D 
 In the case of IWFM `XYZType` there are 3 files that have to be prepared
 ### Nodes file
 ```
