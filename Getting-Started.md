@@ -29,8 +29,9 @@ For the mesh structure type Ichnos supports three types of interpolation.
 
 The following three tutorials show how to prepare the files for each type. In all cases we use the C2VSim fine grid model.
 
-:x: I've found an error in the C2VSim simulation setup therefore the following guides have to be updated :x:
 - [Element Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
 - [Node Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Node-Mesh)
+
+:x: I've found an error in the C2VSim simulation setup therefore the following guide have to be updated :x:
 - [Face Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Face-Mesh)
 
