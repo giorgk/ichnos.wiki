@@ -1,28 +1,38 @@
 Welcome to the Ichnos wiki!
 
-Here you can find all the information to run Ichnos.
-
-The following sections describe the available options of [model](https://github.com/giorgk/ichnos/wiki#model-configuration-file) and [velocity](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) configuration files.
-
-To get started with Ichnos check the [Getting Started](https://github.com/giorgk/ichnos/wiki/Getting-Started) which contains a few guides about how to prepare the input files, run the tracking simulation and read the results.
+To run the code one has to create a number of input files which describe the domain boundaries and the velocity field. There are also several options for each simulation. All the options are defined under two main files:
+* [Main configuration](https://github.com/giorgk/ichnos/wiki#model-configuration-file) file.
+* [Velocity configuration](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file)  file.
 
 # Run Ichnos
+Ichnos is a console application therefore you can run it from a terminal as:</br>
+(Under WinOS this can be the windows PowerShell)
+```
+ichnos.exe -c config.ini
+```
 The following is a list of input arguments to Ichnos executable.
 * -v : prints the version and exits.
 * -h : prints the list of options and exits.
 * -c config.ini : Runs the model using the parameters described in the config.ini file.
-* -g : Runs the model with the goal to assemble the particles from the various files. This is used as a second step in multiprocessing simulations.
+* -g : Runs the model in gather mode which assembles the particles from the various files. This is used as a second step in multiprocessing simulations.
 * -n `Nproc`: This is required during the gather mode. `Nproc` is the number of processors used in particle tracking. 
 * -i `Niter` : This is required during the gather mode. `Niter` is the number of iterations.
 
+# Getting started
+
+To get started with Ichnos check the [Getting Started](https://github.com/giorgk/ichnos/wiki/Getting-Started) which contains a few guides about how to prepare the input files, run the tracking simulation and read the results.
+
 
 # Configuration files
+The following sections describe the available options of [main](https://github.com/giorgk/ichnos/wiki#model-configuration-file) and [velocity](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) configuration files.</br>
 The configuration files are all ASCII. 
-While any extension works, it is recommended to use the extension `*.ini` because the configuration file uses the `*.ini` format and most editors know how to display the files in a readable format.
+While any extension works, it is recommended to use the extension `*.ini` because the configuration file uses the `*.ini` format and most editors know how to display the files in a properly coloured readable format.
 
-There are two important configuration files. The [model configuration file](https://github.com/giorgk/ichnos/wiki#model-configuration-file) which sets the parameters for the particle tracking options, the description of the domain, the input output files etc. The second file is the [velocity configuration file](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) which sets all the data to describe the velocity field.
+There are two important configuration files.  The second file is the [velocity configuration file](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) which sets all the data to describe the velocity field.
 
 # Model Configuration file
+The main configuration file sets the parameters for the particle tracking options, the description of the domain, the input output files etc.
+
 The file is divided into several sections. The sections can be listed in any order. To set a section use the following format
 ```
 [sectionName]
@@ -32,10 +42,10 @@ Lines that start with `#` are ignored and can be used for comments.
 _Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, the options that take scalar values but they are not required, they should either not be listed at all or if they are listed should have dummy values._
 
 ## Section Velocity
-The Velocity section contains the following options
+The velocity section of the main configuration file contains the following options
 - **XYZType**: Defines the type of the structure that supports the velocity. Typically, the velocity is defined on points or elements or faces etc. At this point there are 2 types avaliable:
     * __CLOUD__: This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.
-    * __IWFM__: (_NOT FULLY DEBUGGED_) This corresponds to IWFM type of velocity field where the velocity is defined on the barycenters of the elements and it is constant within each element.
+    * __MESH2D__: This corresponds to velocities calculated from numerical simulations that use an extruded mesh in the z direction.
 - **Type**: Defines the velocity type. It must be a keyword from the following:
     * __STEADY__: This for steady state velocity fields.
     * __TRANS__: This is used for transient state velocity fields.
@@ -59,26 +69,17 @@ The vertical boundaries are defined as top and bottom 2D functions.
 Requires the following options
 - **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline).
 - **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom).
-- **TopRadius**: The search radius for the top elevation function. The top and bottom elevation functions are defined as a cloud of 2D points. To calculate the top or bottom elevation, Ichnos finds all the points of the cloud within the search radius and performs inverse distance weighted interpolation.
-- **TopPower**: Is the power of the IDW interpolation. The default value of 3 is a good choice. The higher the power is, the closer to nearest neighbor the interpolation will be. Yet, lower values are not recommended.
-- **BottomFile**: This is identical to the **TopFile** option. However it is possible to leave this blank if both top and bottom functions are defined on the same cloud points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom)
-- **BottomRadius**: same as **TopRadius** but for the bottom function. If both top and bottom functions are defined on the same cloud of points set the same value as TopRadius.
-- **BottomPower**: same as **TopPower** but for the bottom function. If both top and bottom functions are defined on the same cloud of points set the same value as TopPower.
+- **BottomFile**: This is identical to the **TopFile** option. However, it is possible to leave this blank if both top and bottom functions can be defined on the same points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom).
 - **ProcessorPolys**: If more than one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
-- **ExpandedPolys**: If more than one processor is used for the simulation this file describes extended boundaries. These are essentially the ProcessorPolys expanded by a buffer distance which allows the particles to change processors more smoothly. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
+
 
 The section should look like the following:
 ```
 [Domain]
 Outline = path\to\outline.ich
 TopFile = path\to\topfunc.ich
-TopRadius = 300
-TopPower = 3
 BottomFile = path\to\bottomfunc.ich
-BottomRadius = 500
-BottomPower = 3
 ProcessorPolys = path\to\proc_subdomains.ich
-ExpandedPolys = path\to\exp_subdomains.ich
 ```
 
 ## Section StepConfig
@@ -87,7 +88,7 @@ The step configuration options are the following:
     - Euler: The most simple/faster but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small.
     - RK2: 2nd order Runge-Kutta. Requires 2 velocity calculations per step.
     - RK4:  4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger.
-    - RK45: Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameter to configure.
+    - RK45: Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure.
 - **Direction**: Defines the direction of tracing.  Negative values indicate backward tracing and positive values (including 0) indicate forward particle tracking.
 - **StepSize**: The length of the step size. In case of RK45 this is only the initial step.
 - **StepSizeTime**: The length of the step size in time units.
@@ -111,7 +112,7 @@ minExitStepSize = 0.1
 ## Section AdaptStep
 This is a list of parameters to further configure the step size when the adaptive method RK45 is selected. These are all ignored for the other methods
 
-- **MaxStepSize**: This is the maximum step size. Even if the error is very small the step will never get greater than this
+- **MaxStepSize**: This is the maximum step size. Even if the error is very small the step will never get greater than this.
 - **MinStepSize**: This is the minimum step size. Even if the error is greater than the tolerance the step will not get any smaller. If the error is greater than tolerance and the step size is already minimum the algorithm will print a warning and continue by accepting the new point regardless of the error.
 - **increasRatechange** When the error is small and the step size can increase this is the maximum allowable increase (DOUBLE CHECK THAT)
 - **limitUpperDecreaseStep** 
@@ -123,7 +124,7 @@ The section should look like the following:
 MaxStepSize = 15
 MinStepSize = 0.1
 increasRatechange = 1.5
-limitUpperDecreaseStep = 0.75
+limitUpperDecreaseStep = 0.15
 Tolerance = 0.1
 ```
 
@@ -131,9 +132,9 @@ Tolerance = 0.1
 The following is a list of stopping criteria to avoid the algorithm run forever if the particles are stuck somewhere for example
 - **MaxIterationsPerStreamline**: Maximum number of step per streamline.
 - **MaxProcessorExchanges**: Maximum number of times a particle is allowed to change processors.
-- **AgeLimit**:If the particle exceed this limit stop particle tracking. Negative means no limit.
+- **AgeLimit**: If the particle exceed this age limit the particle tracking stops. Negative means no limit.
 - **Stuckiter**: Every time step the code calculates the bounding box of the streamline. The bounding box should always expand. If for a consecutive number of iterations there is no expansion of the bounding box the particle tracking stops.
-- **AttractFile**: If we want the particles to stop near some features of the domain such as wells we can define a list of attractors which have the property to attract the particles and terminate their paths. Currently, only wells can be defined as attractors. The format for the attractors file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#attractfile). This should be left black if no attractors are needed.
+- **AttractFile**: If we want the particles to stop near some features of the domain such as wells we can define a list of attractors which have the property to attract the particles and terminate their paths. Currently, only wells can be defined as attractors. The format for the attractors file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#attractfile). This should be left blank if there are no attractors.
 - **AttractRadius**: If the particle approach any attractor closer that this distance it will terminate particle tracing.
 
 The section should look like the following:
@@ -167,7 +168,7 @@ GatherOneFile = 0
 ```
 
 ## Section Other
-The parameters that cannot fit to any category are specified under this section.
+The parameters that do not fit to any category are specified under this section.
 - **Version**: This is the version number of the executable. As the code evolves each version may have different parameter options. To make sure that there is no mismatch between input files and executables the code test if the version specified here is the correct one.
 - **Nrealizations**: This is the number of realizations. It is used in stochastic simulations.
 
@@ -175,7 +176,7 @@ The parameters that cannot fit to any category are specified under this section.
 # Velocity configuration file
 The velocity configuration file depends on the type of the velocity.
 
-Similar to the model configuration file this file is split into sections
+Similar to the main configuration file this file is split into sections
 
 ## Section Velocity
 The first 3 options define the name of the file that the velocity is printed. Depending on the type of velocity field the naming convention and the format of the files are slightly different.
@@ -190,7 +191,7 @@ For steady state the velocity files contains both the XYZ coordinates and other 
 
 For transient state velocity fields the point coordinates and the velocities are printed into different files. The file with the XYZ data should have the format `Prefix_XYZ_#####.ext` while the velocity is printed into 3 different files with filename format `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext` for the x, y, z component of velocity respectively.
 
--HDF5 format
+- HDF5 format
 
 In HDF5 format all the data are printed into one file under different dataset names. Therefore, the filename of the velocity should be similar to the steady state case `Prefix_#####.ext`.
 
@@ -204,6 +205,11 @@ In HDF5 format all the data are printed into one file under different dataset na
     * __STOCH__: This is a used for stochastic velocity type (Experimental).
     
     Note that this parameter is also defined on the model configuration file. Both files should have the same type.
+
+- **INTERP**: If the XYZtype is MESH2D then this defines where the velocity is defined. Valid options are:
+    * ELEMENT: The velocity is defined at the elements and it is constant within each element
+    * NODE: The velocity is defined on the mesh nodes and it is linearly interpolated
+    * FACE: The velocity is defined on the faces and it is linearly interpolated using Raviart Thomas basis functions.
 - **TimeStepFile**: The name of the file which contains the time steps.
 - **TimeInterp**: Interpolation time between the time steps. Valid options are :
     * __NEAREST__: During a time step the velocity is constant. Between `t1` and `t2` the velocity is set equal to `v1`.
@@ -256,16 +262,17 @@ Threshold = 0.001
 FrequencyStat = 1000
 ```
 
-## Section IWFM
-This section is needed if the IWFM support structure is desired instead of cloud.
-The parameters of IWFM section are the following:
+## Section MESH2D
+This section is needed if the MESH2D support structure is used.
+The parameters of MESH2D section are the following:
 - **NodeFile**: The name of the file that contains the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#nodes-file)
 - **ElevationFile**: The name of the file that contains the layer elevations at the nodes of the previous file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file)
 - **Meshfile**: The name of the file that contains the indices of the mesh elements and the processor they belong to. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file)
+- **FaceIdFile** : The name of the file with the face ids
 - **Nlayers**: The number of layers.
-- **Diameter**: The code performs a circle search around the particle position to identify a list of nearby elements. This is the diameter of the circle.
-- **Power**: This is the power of the IDW. Here it is only used for approximating the processor ownership. Any value between 2-3 should be fine.
-- **Threshold** This is a threshold of the IDW.
+- **Nelements**: The number of elements.
+- **Nnodes**: The number of nodes.
+- **Nfaces**: The number of faces.
+- **SearchDiameter**: The code performs a circle search around the particle position to identify a list of nearby elements. This is the diameter of the circle.
 
-The parameters `Scale`, `Power`,`InitDiameter` and `InitRatio` of the velocity section are not used in the case of IWFM type.
 
