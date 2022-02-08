@@ -15,10 +15,13 @@ The data preparation is slightly different depending on the number of processors
 - [C2VSim multi processor](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
 - [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
 
+### Hypothetical example
+- [Based on Modflow simulation]()
+- [Based on AMR simulation code]()
+
 ### Examples based on CVHM
 - [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors)) (Coming soon)
 
-### Examples using our AMR simulation code [NPSAT](https://github.com/UCD-GW-Nitrate/npsat_engine)
 
 ## Mesh
 For the mesh structure type Ichnos supports three types of interpolation.
