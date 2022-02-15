@@ -242,6 +242,28 @@ ID1 ID2 ID3 ID4 PROC
 where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0).  
 `PROC` is the processor id that owns the element. For single processes use `0`.
 
+### Face id file
+The face id file contains the indices that indicate from which line to read the velocity and the direction.
+
+Consider the following example.
+
+<img src="img/faceidsExample.png" alt="Face id example" width="300"/>
+
+Let's suppose that the top left element is described in the mesh file as `1 62 63 2`. </br>
+Based on this numbering:
+ * face 1 is `1-62` associated with velocity V4
+ * face 2 is `62-63` associated with velocity V2
+ * face 3 is `63-2` associated with velocity V3
+ * face 4 is `2-1` associated with velocity V1
+
+ Lets also suppose that the velocities V1, V2, V3, V4 are printed in the 1, 2, 3 and 4 row of the velocity file.
+ Then the face ids for this element will be
+
+ `-4 2 3 -1`
+ 
+ The sign of the id is negative when the direction of flow is towards the element e.g. V1 and V4 otherwise is positive. If V3 has negative value which means that the flow is towards the element then we can still use the id 3 with positive sign as long as the velocity file prints the velocity with the negative sign.
+
+
 ## Time step file
 The time step file is a sequence of time units. If the time units are days and the velocity field is based on a monthly simulation then the time step file will have the following format:
 ```
