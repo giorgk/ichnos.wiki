@@ -315,15 +315,6 @@ In the next figure we focus on one of the locations where we release 4 streamlin
 
  <img src="img/img2.png" alt="Streamlines around well" width="500"/>
 
-:construction:</br>
-The remaining is under construction</br>
-:construction:
-
-:x:
-
-The following guide requires update!!!!!! Do not follow
-
-:x:
 
  ## Transient state
  In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will not use the entire CV area but a small part of it. This will reduce the size of the files and make the data loading a bit faster.
@@ -351,35 +342,23 @@ fprintf(fid, '%.3f %.3f\n', polyout.Vertices');
 fclose(fid);
  ```
 ### Prepare velocity
-First read the velocity data
+First read the velocity data. The last argument on this function is the `FACTVROU` multiplier.
 ```
-VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4);
+VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4, 1000);
 ```
-Next convert the units from `ACFT/month` to `m^3/day`
+The units of the velocity of the `VelOut` variable are `FT/month` and the following snippet converts them to `m/day`
 ```
 days_per_month = eomday(VelOut.YMD(:,1), VelOut.YMD(:,2));
-Vx_m3_day = VelOut.VX;
-Vy_m3_day = VelOut.VY;
-Vz_m3_day = VelOut.VZ;
+Vx_m_day = VelOut.VX;
+Vy_m_day = VelOut.VY;
+Vz_m_day = VelOut.VZ;
 for ii = 1:length(days_per_month)
-    Vx_m3_day(:,ii,:) = 1233.48 .* Vx_m3_day(:,ii,:) ./ days_per_month(ii);
-    Vy_m3_day(:,ii,:) = 1233.48 .* Vy_m3_day(:,ii,:) ./ days_per_month(ii);
-    Vz_m3_day(:,ii,:) = 1233.48 .* Vz_m3_day(:,ii,:) ./ days_per_month(ii);
+    Vx_m_day(:,ii,:) = 0.3048 .* Vx_m_day(:,ii,:) ./ days_per_month(ii);
+    Vy_m_day(:,ii,:) = 0.3048 .* Vy_m_day(:,ii,:) ./ days_per_month(ii);
+    Vz_m_day(:,ii,:) = 0.3048 .* Vz_m_day(:,ii,:) ./ days_per_month(ii);
 end
 ```
-and then to `m/day`. Note that the code below uses data that have been calculated during the steady state preprocessing.
-```
-Vx_m_day = Vx_m3_day;
-Vy_m_day = Vy_m3_day;
-Vz_m_day = Vz_m3_day;
-for ii = 1:size(Vx_m_day,2)
-    for jj = 1:size(Vx_m_day,3)
-        Vx_m_day(:,ii,jj) = Vx_m_day(:,ii,jj) ./ (2.*av_dist.*av_thick(:,jj));
-        Vy_m_day(:,ii,jj) = Vy_m_day(:,ii,jj) ./ (2.*av_dist.*av_thick(:,jj));
-        Vz_m_day(:,ii,jj) = Vz_m_day(:,ii,jj) ./ elem_area;
-    end
-end
-```
+
 In transient state the data are printed in multiple files. We refer to the file that contains the coordinates of the velocity points as the `XYZ` file. The following code puts all the data we need in a 2D array
 ```
 nvel_p = size(MSH_ELEV,1)*size(MSH_ELEV,2);
@@ -403,7 +382,7 @@ for ii = 1:size(Vx_m_day,3)
     VZ_DATA = [VZ_DATA; Vz_m_day(:,:,ii)];
 end
 ```
-The next step is not necessary if the simulation will use the entire CV domain and the one can proceed to writing the files. But for this example we will use a subdomain of the CV so we have to find the data that are inside the subdomain.
+The next step is not necessary if the simulation will use the entire CV domain and the one can proceed to the writing the files snippet. For this example we will use a subdomain of the CV, so we have to find the data that are inside the subdomain.
 ```
 idx = find(inpolygon(XYZ_DATA(:,1),XYZ_DATA(:,2),dbg_domain(:,1), dbg_domain(:,2)));
 XYZ_DATA = XYZ_DATA(idx,:);
