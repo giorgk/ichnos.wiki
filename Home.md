@@ -1,5 +1,7 @@
 Welcome to the Ichnos wiki!
 
+Here you can find information about how to prepare the input files, run the code and reading the results. 
+
 To run the code one has to create a number of input files which describe the domain boundaries and the velocity field. There are also several options for each simulation. All the options are defined under two main files:
 * [Main configuration](https://github.com/giorgk/ichnos/wiki#model-configuration-file) file.
 * [Velocity configuration](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file)  file.
@@ -24,11 +26,12 @@ To get started with Ichnos check the [Getting Started](https://github.com/giorgk
 
 
 # Configuration files
-The following sections describe the available options of [main](https://github.com/giorgk/ichnos/wiki#model-configuration-file) and [velocity](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) configuration files.</br>
-The configuration files are all ASCII. 
+The following sections describe the available options of [main](https://github.com/giorgk/ichnos/wiki#model-configuration-file) and [velocity](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) configuration files.
+
+The configuration files are ASCII. 
 While any extension works, it is recommended to use the extension `*.ini` because the configuration file uses the `*.ini` format and most editors know how to display the files in a properly coloured readable format.
 
-There are two important configuration files.  The second file is the [velocity configuration file](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) which sets all the data to describe the velocity field.
+There are two important configuration files. The **Model** or **Main** configuration file which is explained next and the [velocity configuration file](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) which sets all the data to describe the velocity field.
 
 # Model Configuration file
 The main configuration file sets the parameters for the particle tracking options, the description of the domain, the input output files etc.
@@ -39,7 +42,8 @@ The file is divided into several sections. The sections can be listed in any ord
 ```
 Lines that start with `#` are ignored and can be used for comments.
 
-_Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, the options that take scalar values but they are not required, they should either not be listed at all or if they are listed should have dummy values._
+**Warning**
+:warning:_Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, the options that take scalar values but they are not required, they should either not be listed at all or if they are listed should have dummy values._ :warning:
 
 ## Section Velocity
 The velocity section of the main configuration file contains the following options
@@ -47,16 +51,16 @@ The velocity section of the main configuration file contains the following optio
     * __CLOUD__: This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.
     * __MESH2D__: This corresponds to velocities calculated from numerical simulations that use an extruded mesh in the z direction.
 - **Type**: Defines the velocity type. It must be a keyword from the following:
-    * __STEADY__: This for steady state velocity fields.
-    * __TRANS__: This is used for transient state velocity fields.
-    * __STOCH__: This is a used for stochastic velocity type (Experimental).
+    * __DETRM__: This for steady and transient state deterministic velocity fields.
+    * __STOCH__: This is a used for stochastic velocity types (Experimental).
+    * __RWPT__: This is used for Random walk (under development)
 - **ConfigFile**: This is velocity configuration file. Similarly to the main configuration file it is recommended to use the extension *.ini. 
 
 The section should look like the following:
 ```
 [Velocity]
 XYZType = CLOUD
-Type = STEADY
+Type = DETRM
 ConfigFile = path\to\velocityConfig.ini
 ```
 
@@ -68,8 +72,7 @@ The vertical boundaries are defined as top and bottom 2D functions.
 
 Requires the following options
 - **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline).
-- **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom).
-- **BottomFile**: This is identical to the **TopFile** option. However, it is possible to leave this blank if both top and bottom functions can be defined on the same points. See details [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom).
+- **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom). If the top is constant you can supply a scalar number. 
 - **ProcessorPolys**: If more than one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
 
 
@@ -77,15 +80,15 @@ The section should look like the following:
 ```
 [Domain]
 Outline = path\to\outline.ich
-TopFile = path\to\topfunc.ich
-BottomFile = path\to\bottomfunc.ich
+TopFile = path\to\topfunc.ich or scalar number
+BottomFile = path\to\bottomfunc.ich or scalar number
 ProcessorPolys = path\to\proc_subdomains.ich
 ```
 
 ## Section StepConfig
 The step configuration options are the following:
 - **Method**: This sets the method to calculate the next step. Valid options are:
-    - Euler: The most simple/faster but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small.
+   - Euler: The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway.
     - RK2: 2nd order Runge-Kutta. Requires 2 velocity calculations per step.
     - RK4:  4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger.
     - RK45: Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure.
@@ -114,8 +117,8 @@ This is a list of parameters to further configure the step size when the adaptiv
 
 - **MaxStepSize**: This is the maximum step size. Even if the error is very small the step will never get greater than this.
 - **MinStepSize**: This is the minimum step size. Even if the error is greater than the tolerance the step will not get any smaller. If the error is greater than tolerance and the step size is already minimum the algorithm will print a warning and continue by accepting the new point regardless of the error.
-- **increasRatechange** When the error is small and the step size can increase this is the maximum allowable increase (DOUBLE CHECK THAT)
-- **limitUpperDecreaseStep** 
+- **IncreaseRateChange** When the error is small and the step size can increase this is the maximum allowable increase with respect to the previous step. This allows the step size to grow smoothly.
+- **LimitUpperDecreaseStep**
 - **Tolerance** If the error is less than the tolerance the step size increases. If the error is higher than the tolerance the step size decreases
 
 The section should look like the following:
@@ -129,11 +132,11 @@ Tolerance = 0.1
 ```
 
 ## Section StoppingCriteria
-The following is a list of stopping criteria to avoid the algorithm run forever if the particles are stuck somewhere for example
-- **MaxIterationsPerStreamline**: Maximum number of step per streamline.
+The following is a list of stopping criteria to avoid the algorithm run forever when the particles are stuck in the flow field.
+- **MaxIterationsPerStreamline**: Maximum number of steps per streamline.
 - **MaxProcessorExchanges**: Maximum number of times a particle is allowed to change processors.
 - **AgeLimit**: If the particle exceed this age limit the particle tracking stops. Negative means no limit.
-- **Stuckiter**: Every time step the code calculates the bounding box of the streamline. The bounding box should always expand. If for a consecutive number of iterations there is no expansion of the bounding box the particle tracking stops.
+- **Stuckiter**: Each time step the code calculates the bounding box of the streamline. The bounding box should always expand. If for a consecutive number of iterations there is no expansion of the bounding box the particle tracking stops.
 - **AttractFile**: If we want the particles to stop near some features of the domain such as wells we can define a list of attractors which have the property to attract the particles and terminate their paths. Currently, only wells can be defined as attractors. The format for the attractors file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#attractfile). This should be left blank if there are no attractors.
 - **AttractRadius**: If the particle approach any attractor closer that this distance it will terminate particle tracing.
 
@@ -154,6 +157,8 @@ This is a list of options that define the input particles and the output files
 - **PartilceFile**: A file with the initial position of the particles. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#particlefile)
 - **WellFile**: Instead of setting the particles we can set the locations of the well screen and let the code generate the initial particle locations around the well screen. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#wellfile)
 - **OutputFile**: This is a prefix for the output files
+- **PrintH5**: Print the output files as HDF5
+- **PrintASCII**: Print the output files as ASCII
 - **ParticlesInParallel**: Lets suppose that you want to run 1 million particles. Running them at once will produce a huge output file. Instead, one can set how many particles to run simultaneously (in practice this is not simultaneously) and print one output file for a group of N particles.
 - **GatherOneFile** 
 
@@ -163,6 +168,8 @@ The section should look like the following:
 PartilceFile = path\to\particles.ich
 WellFile = path\to\wells.ich
 OutputFile = path\to\out_prefix_
+PrintH5 = 0
+PrintASCII = 1
 ParticlesInParallel = 5000
 GatherOneFile = 0
 ```
@@ -171,7 +178,19 @@ GatherOneFile = 0
 The parameters that do not fit to any category are specified under this section.
 - **Version**: This is the version number of the executable. As the code evolves each version may have different parameter options. To make sure that there is no mismatch between input files and executables the code test if the version specified here is the correct one.
 - **Nrealizations**: This is the number of realizations. It is used in stochastic simulations.
+- **nThreads**: The number of threads if you are running in multithreaded mode
+- **RunAsThread**: Run the code as Multithreaded. This is used in multi-core simulations when the particle work load is split into several processors which do not share the memory.
+- **OutFreq** This is used in *RunAsThread* mode and indicates how frequently you what to console to report the progress. 
 
+The section should look like the following:
+```
+[Other]
+Nrealizations = 1
+nThreads = 1
+RunAsThread = 0
+Version = 0.4.10
+OutFreq = 1
+```
  
 # Velocity configuration file
 The velocity configuration file depends on the type of the velocity.
@@ -179,7 +198,8 @@ The velocity configuration file depends on the type of the velocity.
 Similar to the main configuration file this file is split into sections
 
 ## Section Velocity
-The first 3 options define the name of the file that the velocity is printed. Depending on the type of velocity field the naming convention and the format of the files are slightly different.
+The first 3 options define the name of the file that the velocity is printed.</br>
+Depending on the type of velocity field the naming convention and the format of the files are slightly different.
 
 ### Steady state
 - ASCII & HDF format
@@ -199,28 +219,23 @@ In HDF5 format all the data are printed into one file under different dataset na
 - **Prefix**: This is the prefix of the velocity files. It can also be the full path if the files live in a different folder. The prefix in the above examples are `examp1_v2_new_` and `example1__` respectively.
 - **LeadingZeros**: The second part of the velocity name is the processor id. For single processor simulations this should be always 0. This parameter controls the length of the number. For the examples above this should be set to 4 and 3 respectively.
 - **Suffix**: This is the extension of the file. It can be anything such as .txt, .dat, .vel, .ich etc. for HDF5 the suffix should always be `.h5` (lower case)
-- **Type** Defines the velocity type. It must be a keyword from the following:
-    * __STEADY__: This is for steady state velocity fields.
-    * __TRANS__: This is used for transient state velocity fields.
+- **Type**: Defines the velocity type. It must be a keyword from the following:
+    * __DETRM__: This is for steady state velocity fields.
     * __STOCH__: This is a used for stochastic velocity type (Experimental).
+    * __RWPT__: This is a used for Random walk (Experimental).
     
     Note that this parameter is also defined on the model configuration file. Both files should have the same type.
-
-- **INTERP**: If the XYZtype is MESH2D then this defines where the velocity is defined. Valid options are:
+- **Trans**: Indicates whether the velocity field is transient or steady state.
+<!-- - **INTERP**: If the XYZtype is MESH2D then this defines where the velocity is defined. Valid options are:
     * ELEMENT: The velocity is defined at the elements and it is constant within each element
     * NODE: The velocity is defined on the mesh nodes and it is linearly interpolated
-    * FACE: The velocity is defined on the faces and it is linearly interpolated using Raviart Thomas basis functions.
-- **TimeStepFile**: The name of the file which contains the time steps.
+    * FACE: The velocity is defined on the faces and it is linearly interpolated using Raviart Thomas basis functions. -->
+- **TimeStepFile**: The name of the file which contains the time steps. Leave empty for Steady state.
 - **TimeInterp**: Interpolation time between the time steps. Valid options are :
     * __NEAREST__: During a time step the velocity is constant. Between `t1` and `t2` the velocity is set equal to `v1`.
     * __LINEAR__: The velocity is linearly interpolated between the time steps. 
-- **RepeatTime**: This is a double number that corresponds to the units of the time step file. In transient velocity fields the simulation range is limited. For example C2VSim is around 40 years. Given that the groundwater velocities are rather slow, 40 years are almost never enough for the particles to exit the domain. This parameter controls what happen after the particle has exceeded the last time step. The last time step in backward tracing is the first step. Setting this parameter to zero will continue tracing the particles using constant velocity equal to the last step. Any other number will force tracing to loop `N` times. For example if the time units are days, setting this parameter to 365 the tracing will continue by repeating the last year of the velocity field.    
+- **RepeatTime**: This is a double number that corresponds to the units of the time step file. In transient velocity fields the simulation range is limited. In C2VSim for example is around 40 years. Given that the groundwater velocities are rather slow, 40 years are almost never enough for the particles to exit the domain. This parameter controls what happen after the particle has exceeded the last time step. The last time step in backward tracing is the first step. Setting this parameter to zero will continue tracing the particles using constant velocity equal to the last step. Any other number will force tracing to loop `N` times. For example if the time units are days, setting this parameter to 365 the tracing will continue by repeating the last year of the velocity field.    
 - **Multiplier**: The velocities will be multiplied by this value before they are used. Sometimes codes multiply the groundwater velocity with large numbers to increase the precision. This multiplier is used to reverse that. For example if the velocity is 0.00004335701, then one need to store 12 digits. If we multiply this by 100000 the number will be 4.335701 where we have the same precision with fewer digits to store in the ASCII files. This value is multiplied with the velocity therefore if the printed values have been multiplied by 1000 then the multiplier should be 0.001.
-- **Scale**: Not a very useful parameter. Maybe it will be removed but it should always be set to 1. 
-- **Power**: The velocities are defined as a cloud of 3D points. This parameter is the power of [IDW](https://en.wikipedia.org/wiki/Inverse_distance_weighting).
-- **InitDiameter**: This is the search radius of the IDW interpolation. However, during particle tracking this changes depending on the density of velocity points found around the particle. The algorithm needs a starting value. This value should be set so that even in the coarser areas at least 3-4 velocity points can be found.
-- **InitRatio**: It is the ratio between the elements diameter and z extend. This should be close to an average ratio. It is used only as a starting value and it will be ignored afterwards.
-- **UseGraph**: It is possible to use a graph with the cloud connectivity. This has the advantage that the IDW interpolation will always use fewer and the correct points from the cloud. The downside is that requires the preparation of a rather complicated file especially in multi-processor simulations.
 
 The section should look like the following:
 ```
@@ -238,8 +253,30 @@ Power = 3
 InitDiameter = 3000
 InitRatio = 70
 ```
+
+## Section Cloud
+If the XYZType is CLOUD then the cloud section list a few parameters for cloud velocity fields.
+
+- **Scale**: Not a very useful parameter. Maybe it will be removed in future versions. Until then, it should always be set to 1. 
+- **Power**: The velocities are defined as a cloud of 3D points. This parameter is the power of [IDW](https://en.wikipedia.org/wiki/Inverse_distance_weighting).
+- **InitDiameter**: This is the search radius of the IDW interpolation. However, during particle tracking this changes depending on the density of velocity points found around the particle. The algorithm needs a starting value. This value should be set so that even in the coarser areas at least 3-4 velocity points can be found.
+- **InitRatio**: It is the ratio between the elements diameter and z extend. This should be close to an average ratio. It is used only as a starting value and it will be ignored afterwards.
+- **GraphPrefix**: It is possible to use a graph with the cloud connectivity. This has the advantage that the IDW interpolation will always use fewer and the correct points from the cloud. The downside is that requires the preparation of a rather complicated file especially in multi-processor simulations. This is the prefix of the graph file. The naming convention is `path/to/graph/file_######.grph` where the number of zero padding must be equal to the one of the velocity file.
+- **Threshold**: If the particle position is closer than this threshold to a velocity point then the velocity of the particle is set equal to the velocity point.  
+
+The section should look like the following:
+```
+[Cloud]
+Scale = 1
+Power = 3
+InitDiameter = 3000
+InitRatio = 70
+GraphPrefix =
+Threshold = 0.1
+```
+
 ## Section Porosity
-At the moment the porosity can be set as a scalar.
+At the moment the porosity can be set as a scalar. If the porosity is variable its better to bake the porosity in the velocity field and set the porosity to 1
 - **Value**: A scalar value. 
 
 The section should look like the following:
@@ -248,17 +285,15 @@ The section should look like the following:
 Value = 0.1
 ```
 
-## Section General
+## Section Other
 These are few general options
-- **OwnerThreshold**: In multiprocessor simulation it is possible that a particle is moving in some overlapping areas between the processors. This parameter is a percent indicating when the running processor should stop tracing the particle. If the processor owns the particle with a percent less that OwnerThreshold then the tracing will stop for the processor and will resume to the next processor during the next particle exchange. It's good idea to avoid frequent exchanges. So its better to use values less than 0.5.
-- **Threshold**: If the distance between the particle position and a point from the velocity cloud is closer than this threshold the IDW will assign the value of that point. If not it will perform IDW interpolation.
-- **FrequencyStat**: every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields for debugging purposes.
+- **OwnerThreshold**: In multiprocessor simulation it is possible that a particle is moving in some overlapping areas between the processors. This parameter is a percent indicating when the running processor should stop tracing the particle. If the processor owns the particle with a percent less that OwnerThreshold then the tracing will stop for the processor and will resume to the next processor during the next particle exchange. It's good idea to avoid frequent exchanges.
+- **FrequencyStat**: (DEPRECATED) every FrequencyStat velocity calculations the program will print some stats about how long it takes to do velocity calculations. This is useful in very large velocity fields for debugging purposes.
 
 The section should look like the following:
 ```
 [General]
 OwnerThreshold = 0.15
-Threshold = 0.001
 FrequencyStat = 1000
 ```
 
