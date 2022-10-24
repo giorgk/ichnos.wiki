@@ -74,7 +74,7 @@ The coordinates of the original file are in the EPSG:26910. Here we convert them
 
 Read the Elevation data. Note that the elevation data are in feet, so we convert them to meters
 ```
-Strat = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Stratigraphy.dat'), size(ND,1), 105);
+Strat = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor','C2VSimFG_Stratigraphy.dat'), size(ND,1), 4, 105);
 TopElev = Strat(:,2) * 0.3048; 
 Bottom_elev = (Strat(:,2) - sum(Strat(:,3:end),2)) * 0.3048;
 ```

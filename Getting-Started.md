@@ -6,7 +6,7 @@ In the following examples we use matlab for processing the files. These guides a
 There are two support main structures for the velocity data.
 The __CLOUD__ structure and the __MESH2D__ structure. The __CLOUD__ structure assumes that the velocity data points is a cloud of points. The __MESH2D__ structure assumes that the velocity points are defined on a finite element mesh or grid structure. 
 
-:information_source:Note:information_source:
+:information_source:Note</br>
 The __MESH2D__ can be used for the cases where the 3D mesh is created by extruding in the vertical direction 2D mesh.
 
 The input data depend on the structure type. Here we have grouped the data preparation into these two categories
