@@ -12,11 +12,11 @@ By default, the velocity is not printed. To print the velocity field you need to
 
  There are also two parameters that modify how the velocity is printed. The `FACTVROU` is a multiplier to the velocity that was set by default to 0.000022957. This has to be changed to `FACTVROU=1000.0`. The second parameter `UNITVROU` it is used only for displaying the correct units and does not affect the numeric values. Since we change the `FACTVROU=1000.0` for consistency reasons set `UNITVROU = 10^3FT/MON`. 
 
-You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`. If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable printing width.
+You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`. If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then a few of the velocity numbers become very large which exceed the allowable printing width.
 
 
-Before getting into the input files of Ichnos there are two output data from C2VSim that are time consuming to read. These are the Groundwater heads and the Velocity file. </br>
-It is recommended to read those in advance and save them as matlab variable which makes the loading mucsignificantly faster.
+Before getting into the input files of Ichnos there are two output data from C2VSim that are time-consuming to read. These are the Groundwater heads and the Velocity file. </br>
+It is recommended to read those in advance and save them as Matlab variables which makes the loading significantly faster.
 
 Set up the paths
 ```
@@ -81,9 +81,9 @@ Bottom_elev = (Strat(:,2) - sum(Strat(:,3:end),2)) * 0.3048;
 
 Write both top and bottom elevation data in one file
 ```
-fid = fopen(fullfile(input_files_path,'c2vsim_TopBottomCLOUD.ich'),'w');
+fid = fopen(fullfile(input_files_path,'c2vsim_TopBot_CLOUD.ich'),'w');
 fprintf(fid, 'CLOUD\n');
-fprintf(fid, '%.2f %.2f\n', [3000, 3]);
+fprintf(fid, '%.2f %.2f\n', [4000, 3]);
 fprintf(fid, '%.3f %.3f %.4f %.4f\n', [X_3310 Y_3310 TopElev Bottom_elev]');
 fclose(fid);
 ```
@@ -168,7 +168,7 @@ VEL_DATA = [...
 Last we can write the data as
 * ASCII
 ```
-fid = fopen(fullfile(input_files_path,'c2vsim_SS_05_15_vel_000.ich'),'w');
+fid = fopen(fullfile(input_files_path,'c2vsim_VelCLOUD_SS_000.ich'),'w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA');
 fclose(fid);
 ```
@@ -178,7 +178,7 @@ Using ASCII file has the advantage that we can easily examine the printed files.
 
 HDF5 format reduces the loading times and we can print the data in an efficient HDF5 format as follows:
 ```
-fname = fullfile(input_files_path,'c2vsim_SS_05_15_000.h5');
+fname = fullfile(input_files_path,'c2vsim_VelCLOUD_SS_000.h5');
 h5create(fname,'/XYZDR',[size(VEL_DATA,1) 5], 'Datatype','single');
 h5write(fname, '/XYZDR', VEL_DATA(:,[1 2 3 5 6]));
 h5create(fname,'/PROC',[size(VEL_DATA,1) 1], 'Datatype','uint32');
