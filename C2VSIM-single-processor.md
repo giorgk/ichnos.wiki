@@ -1,4 +1,4 @@
-# [C2VSim (single processor)](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0)
+# [C2VSim - CLOUD (single processor)](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-0)
 
 The following guide shows how to prepare the files for a steady and transient state simulation. Since this is only a demo for the transient simulation we will use a very small domain. Note also to make things less complicated we assume that the groundwater aquifer is bounded on the top by the ground surface. This is obviously not true and one should consider a steady state representation of the water table instead for top. 
 
@@ -12,14 +12,30 @@ By default, the velocity is not printed. To print the velocity field you need to
 
  There are also two parameters that modify how the velocity is printed. The `FACTVROU` is a multiplier to the velocity that was set by default to 0.000022957. This has to be changed to `FACTVROU=1000.0`. The second parameter `UNITVROU` it is used only for displaying the correct units and does not affect the numeric values. Since we change the `FACTVROU=1000.0` for consistency reasons set `UNITVROU = 10^3FT/MON`. 
 
-You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`. If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable number width.
+You may notice that the default value was `AC-FT/MON` e.g. `L^3/T` but we changed to a unit that is `L/T`. After personal communication I confirmed that the velocity is printed in `L/T` not in `L^3/T`. If we set the `FACTVROU = 1` then the velocity is printed in FT/MON. However, there are parts of the flow domain where the velocity is very low and the printing accuracy does not allow to capture these small ranges. For that reason we set the `FACTVROU = 1000` which increases the printed accuracy. If this value is increased to a very large multiplier value e.g. `10^6` then some of the velocity numbers become very large which exceed the allowable printing width.
 
-## Domain configuration
+
+Before getting into the input files of Ichnos there are two output data from C2VSim that are time consuming to read. These are the Groundwater heads and the Velocity file. </br>
+It is recommended to read those in advance and save them as matlab variable which makes the loading mucsignificantly faster.
+
 Set up the paths
 ```
 c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
 input_files_path = fullfile('path','to','input','files');
 ```
+Read the data
+```
+Heads = readIWFM_headalloutput(fullfile(c2vsim_path,'Results',"C2VSimFG_GW_HeadAll.out"), size(ND,1), 4, 505, 1);
+VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_VETOUTFL.out'), 32537, 4, 1000);
+```
+Save the data
+```
+save(fullfile(c2vsim_path,'GW_Heads.mat'), Heads);
+save(fullfile(c2vsim_path,'GW_Velocity.mat'), VelOut);
+```
+
+## Domain configuration
+
 
 ### Domain outline
 For the domain files we have converted the nodes and elements files to a polygon shapefile. In a GIS software, the elements shapefile was dissolved to a single polygon that is the outline of the domain. It has also been re-projected to 3310.
@@ -172,9 +188,9 @@ h5write(fname, '/VXYZ', VEL_DATA(:,[7 8 9]));
 ```
 
 ## Graph file
-The following is optional but recommended. It will create a file that shows the connectivity of the cloud. Then every time step algorithm will search for the nearest point and use only the connected points to the nearest point for interpolation.
+The following is optional but recommended. It will create a file that shows the connectivity of the cloud. Then every time step the algorithm will search for the nearest point and use only the connected points to the nearest point for interpolation.
 
-Let's create the 2D connection graph of the mesh. For each element we will make a list of the elements that that is connected
+Let's create the 2D connection graph of the mesh. For each element we will make a list of the elements that that is connected to
 ```
 msh_v = msh(:,2:5); % Isolate the mesh vertices
 clear msh_graph

@@ -1,34 +1,47 @@
 # Getting started with Ichnos
 The following is a list of guides on how to prepare the input files run the simulations and read the results.
 
-In the following examples we use matlab for processing the files. This guide assumes familiarity with matlab. In some cases we take advantage of the powerful ways that data can be organized in structures. The matlab code is given without detailed explanation on the matlab commands.
+In the following examples we use matlab for processing the files. These guides assume familiarity with matlab. In some cases we take advantage of the powerful ways that data can be organized in structures. The matlab code is given without explanation on the matlab commands.
 
-There are two support structures for the velocity data.
-The __Cloud__ structure and the __Mesh__ structure. The __Cloud__ structure assumes that the velocity data points is a cloud of points. The __Mesh__ structure assumes that the velocity points are defined on a finite element mesh structure.
+There are two support main structures for the velocity data.
+The __CLOUD__ structure and the __MESH2D__ structure. The __CLOUD__ structure assumes that the velocity data points is a cloud of points. The __MESH2D__ structure assumes that the velocity points are defined on a finite element mesh or grid structure. 
+
+:information_source:Note:information_source:
+The __MESH2D__ can be used for the cases where the 3D mesh is created by extruding in the vertical direction 2D mesh.
 
 The input data depend on the structure type. Here we have grouped the data preparation into these two categories
 
-## Cloud
+
+## CLOUD
 The data preparation is slightly different depending on the number of processors used.
 ### Examples based on C2VSim
-- [C2VSim single processor](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor)
-- [C2VSim multi processor](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
+- [C2VSim on a single processor or as threaded](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor)
+
+- [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
 - [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
 
-### Hypothetical example
+### Hypothetical example (Coming soon)
 - [Based on Modflow simulation]()
 - [Based on AMR simulation code]()
 
-### Examples based on CVHM
-- [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors)) (Coming soon)
+### Examples based on CVHM (Coming soon)
+- [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors))
 
 
-## Mesh
-For the mesh structure type Ichnos supports three types of interpolation.
-
+## MESH2D
+For the MESH2D structure type Ichnos supports three types of interpolation.
 1. __Element__ The velocity is constant within the elements
 2. __Node__ The velocity is defined on the corners of the elements
 3. __Face__ The velocity is defined on the faces of the elements.
+### Examples based on C2VSim
+- [C2VSim on a single processor or as thread](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
+- [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
+[C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
+
+
+
+_______________________
+(OUTDATED)
 
 The following three tutorials show how to prepare the files for each type. In all cases we use the C2VSim fine grid model.
 

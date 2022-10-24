@@ -1,8 +1,8 @@
-# Setting up input files for Element based interpolation with Mesh2D structure
+# Set up input files for Element based interpolation with MESH2D structure type
 The first step is to setup C2VSim to generate the required data. This is described [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation)
 
 
-Let's now set some common paths
+Set some common paths
 ```
 c2vsim_path = fullfile('path','to','C2VsimV1','c2vsim-working');
 input_files_path = fullfile('path','to','input','files');
@@ -39,7 +39,7 @@ fclose(fid);
 ### Elevation file
 Read the data and convert to meters
 ```
-STRAT = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor',"C2VSimFG_Stratigraphy.dat"), size(ND,1), 105);
+STRAT = readIWFM_Stratigraphy(fullfile(c2vsim_path,'Preprocessor',"C2VSimFG_Stratigraphy.dat"), size(ND,1), 4, 105);
 ft2m = 0.3048;
 Lay(:,1) = STRAT(:,2)*ft2m;
 cnt = 3;
@@ -60,12 +60,19 @@ fclose(fid);
 To prepare the outline of the domain [see here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#domain-outline)
 
 ### Top and Bottom
-Here we will use the mesh type to set up the top and bottom function. 
+Here we will use the mesh type to set up the top and bottom elevation functions. 
 In addition, we will use as top function the average water table elevation of the last decade.
 
-Read the groundwater heads
+Read or load the groundwater heads
 ```
-Heads = readIWFM_headalloutput(fullfile(c2vsim_path,'Results',"C2VSimFG_GW_HeadAll.out"));
+Heads = readIWFM_headalloutput(fullfile(c2vsim_path,'Results',"C2VSimFG_GW_HeadAll.out"), size(ND,1), 4, 505, 1);
+```
+or
+```
+load(fullfile(c2vsim_path,"GW_Heads.mat"));
+```
+Calculate average head for the last decade
+```
 Head_av = zeros(size(ND_3310,1),1);
 for ii = 386:505
     Head_av = Head_av + Heads{ii,2}(:,1)*ft2m;
@@ -89,11 +96,15 @@ fclose(fid);
 ```
 
 ## Velocity data
-First read the Velocity
+First read/load the Velocity
 ```
 VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4, 1000);
 ```
-
+or
+```
+load(fullfile(c2vsim_path,'..','GW_Velocity.mat'));
+```
+### STEADY STATE
 Create an average velocity flow field for the last decade of the simulation
 ```
 for ii = 1:size(VelOut.VX,3)
@@ -119,9 +130,85 @@ VEL_DATA = [
 ];
 ```
 Print the velocity file
+- ASCII format
 ```
 fid = fopen(fullfile(input_files_path,'c2vsim_VelELEM_SS_000.ich'),'w');
 fprintf(fid,'%.3f %.3f %.3f\n', VEL_DATA');
 fclose(fid);
 ```
+- HDF5 format
+```
+fname = fullfile(input_files_path,'c2vsim_VelELEM_SS_000.h5');
+h5create(fname,'/VXYZ',[size(VEL_DATA,1) 3], 'Datatype','single');
+h5write(fname, '/VXYZ', VEL_DATA);
+```
 
+To run Ichnos on a single processor execute the following on a terminal
+```
+ichnos.exe -c c2vsim_MESH2D_ELEM_SS_config.ini
+```
+Read the results in matlab as
+```
+s = readICHNOStraj(fullfile('input_files01','OUT_ELEM','MESH2D_SS_ELEM_iter_0000.traj'));
+```
+If the number of particles is very large you can run the code in multi core mode as 
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_MESH2D_ELEM_SS_config.ini
+```
+The above command runs the program on 4 processors and the results are printed into 4 files.
+
+#### TRANSIENT STATE
+In transient state each velocity component is a separate 2D matrix so that the first rows correspond to the data of the first layer then the second etc...
+We will use data from the last decade of the simulation.
+```
+days_per_month = eomday(VelOut.YMD(:,1), VelOut.YMD(:,2));
+Vx_m_day = VelOut.VX;
+Vy_m_day = VelOut.VY;
+Vz_m_day = VelOut.VZ;
+for ii = 1:length(days_per_month)
+    Vx_m_day(:,ii,:) = 0.3048 .* Vx_m_day(:,ii,:) ./ days_per_month(ii);
+    Vy_m_day(:,ii,:) = 0.3048 .* Vy_m_day(:,ii,:) ./ days_per_month(ii);
+    Vz_m_day(:,ii,:) = 0.3048 .* Vz_m_day(:,ii,:) ./ days_per_month(ii);
+end
+```
+```
+VX = [];
+VY = [];
+VZ = [];
+for ii = 1:4
+    VX = [VX; VelOut.VX(:,385:504,ii)];
+    VY = [VY; VelOut.VY(:,385:504,ii)];
+    VZ = [VZ; VelOut.VZ(:,385:504,ii)];
+end
+```
+- ASCII
+For ASCII format each component is a separate matrix
+```
+% VX
+frmt = ['%.3f' repmat(' %.3f',1,119) '\n'];
+fid = fopen(fullfile(input_files_path,'c2vsim_VelELEM_TR_VX_000.ich'),'w');
+fprintf(fid,frmt, VX');
+fclose(fid);
+
+% VY
+fid = fopen(fullfile(input_files_path,'c2vsim_VelELEM_TR_VY_000.ich'),'w');
+fprintf(fid,frmt, VY');
+fclose(fid);
+
+% VZ
+fid = fopen(fullfile(input_files_path,'c2vsim_VelELEM_TR_VZ_000.ich'),'w');
+fprintf(fid,frmt, VZ');
+fclose(fid);
+```
+
+- HDF5
+For HDF5 format all velocity components are printed into one file as follows:
+```
+prefix = fullfile('input_files01','c2vsim_VelELEM_TR_');
+h5create([prefix '000.h5'],'/VX',[size(VX,1) size(VX,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VX', mult*VX);
+h5create([prefix '000.h5'],'/VY',[size(VY,1) size(VY,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VY', mult*VY);
+h5create([prefix '000.h5'],'/VZ',[size(VZ,1) size(VZ,2)], 'Datatype','single');
+h5write([prefix '000.h5'], '/VZ', mult*VZ);
+```
