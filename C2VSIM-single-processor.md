@@ -211,7 +211,8 @@ end
 Each velocity node in the 3D cloud depends on the nodes of the elements of the same layer, the layer above and the layer below.
 ```
 clear mesh3D_graph
-mesh3D_graph{size(msh,1),4} = [];
+nel = size(msh_graph,1);
+mesh3D_graph{nel,4} = [];
 for ii = 1:size(msh,1)
     for jj = 1:4
         if jj == 1
