@@ -295,19 +295,28 @@ fclose(fid);
 ```
 
 ## Run and post process
-To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_config.ini) 
-and the velocity configuration file [c2vsim_CLOUD_vf.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_vf.ini).
+To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_SS_config.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files02/c2vsim_CLOUD_SS_config.ini) 
+and the velocity configuration file [c2vsim_CLOUD_SS_vf.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files02/c2vsim_CLOUD_SS_vf.ini).
 
-For the step configuration we will set a large number for the `StepSizeTime` and 0 for the `nStepsTime` so that we can control the step size without taking into account the field velocity speed.
+For the step configuration we deactivate the `StepSizeTime` and the `nStepsTime` by setting them to 0 so that we can control the step size without taking into account the field velocity speed.
+
+:warning:   
+Make sure that the output folder exists before running
 
 Then run the code as:
 ```
-ichnos.exe -c c2vsim_CLOUD_config.ini
+ichnos.exe -c c2vsim_CLOUD_SS_config.ini
 ``` 
+Alternatively you can run the simulation tracking using more processors.
+Make sure that the you set the options `RunAsThread = 1` and `nThreads = 1`
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_CLOUD_SS_config.ini
+```
+
 
 To read the results in matlab you can use one of the functions of [gwtools](https://github.com/UCD-GW-Nitrate/gwtools)
 ```
-S = readICHNOStraj('c2vsim_out01__ireal_0000_iter_0000_proc_0000.traj');
+S = readICHNOStraj('CLOUD_SS_iter_0000.traj');
 ```
 The following snippet plots the streamlines.
 ```
@@ -334,35 +343,10 @@ In the next figure we focus on one of the locations where we release 4 streamlin
 
 
  ## Transient state
- In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will not use the entire CV area but a small part of it. This will reduce the size of the files and make the data loading a bit faster.
+ In the next sections we will demonstrate how to prepare the input files for transient velocity fields. For the purpose of this demo we will use the flow field of the last decade of simulation.
 
-### Set up subdomain
-The domain for the transient state simulation will be the intersection between the model outline and the polygon which is set below
-```
-dbg_domain = [-112418,-67904;-62745,-2063;-44444,-24010;-94118,-122195];
-simplify_threshold = 1000;
-[xx,yy] = reducem(Xs{1,1}', Ys{1,1}', simplify_threshold);
-poly1 = polyshape(xx, yy);
-poly2 = polyshape(dbg_domain(:,1), dbg_domain(:,2));
-polyout = intersect(poly1,poly2);
-plot(polyout)
-hold on
-plot(Xs{1,1}, Ys{1,1})
-```
- <img src="img/c2vsim_subdomain.png" alt="Streamlines around well" width="200"/>
-
- Print the domain to a file
- ```
-fid = fopen('c2vsimFG_outlineDBG.ich' ,'w');
-fprintf(fid, '%d %d\n',[size(polyout.Vertices,1) 1]);
-fprintf(fid, '%.3f %.3f\n', polyout.Vertices');
-fclose(fid);
- ```
 ### Prepare velocity
-First read the velocity data. The last argument on this function is the `FACTVROU` multiplier.
-```
-VelOut = readIWFM_Velocity(fullfile(c2vsim_path,'Results','C2VSimFG_GW_VELOUTFL.out'), 32537, 4, 1000);
-```
+Se [above](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation) how to read the velocity field.
 The units of the velocity of the `VelOut` variable are `FT/month` and the following snippet converts them to `m/day`
 ```
 days_per_month = eomday(VelOut.YMD(:,1), VelOut.YMD(:,2));
@@ -399,19 +383,12 @@ for ii = 1:size(Vx_m_day,3)
     VZ_DATA = [VZ_DATA; Vz_m_day(:,:,ii)];
 end
 ```
-The next step is not necessary if the simulation will use the entire CV domain and the one can proceed to the writing the files snippet. For this example we will use a subdomain of the CV, so we have to find the data that are inside the subdomain.
-```
-idx = find(inpolygon(XYZ_DATA(:,1),XYZ_DATA(:,2),dbg_domain(:,1), dbg_domain(:,2)));
-XYZ_DATA = XYZ_DATA(idx,:);
-VX_DATA = VX_DATA(idx,:);
-VY_DATA = VY_DATA(idx,:);
-VZ_DATA = VZ_DATA(idx,:);
-```
+Write the data of the last decade
 - ASCII format
 
 Write the `XYZ` file
 ```
-prefix = 'c2vsim_TR_DBG_';
+prefix = fullfile(input_files_path, 'c2vsim_VelCLOUD_TR_');
 fid = fopen([prefix 'XYZ_000.ich'],'w');
 fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f\n', XYZ_DATA');
 fclose(fid);
@@ -419,19 +396,20 @@ fclose(fid);
 and the velocity files
 ```
 mult = 1000000;
-frmt = ['%.5f' repmat(' %.5f',1,size(VX_DATA,2)-1) '\n'];
+itimes = 385:504;
+frmt = ['%.5f' repmat(' %.5f',1,length(itimes)-1) '\n'];
 
 % VX
 fid = fopen([prefix 'VX_000.ich'],'w');
-fprintf(fid, frmt, mult*VX_DATA');
+fprintf(fid, frmt, mult*VX_DATA(:,itimes)');
 fclose(fid);
 % VY
 fid = fopen([prefix 'VY_000.ich'],'w');
-fprintf(fid, frmt, mult*VY_DATA');
+fprintf(fid, frmt, mult*VY_DATA(:,itimes)');
 fclose(fid);
 % VZ
 fid = fopen([prefix 'VZ_000.ich'],'w');
-fprintf(fid, frmt, mult*VZ_DATA');
+fprintf(fid, frmt, mult*VZ_DATA(:,itimes)');
 fclose(fid);
 ```
 
@@ -450,36 +428,26 @@ h5create([prefix '000.h5'],'/VZ',[size(VZ_DATA,1) size(VZ_DATA,2)], 'Datatype','
 h5write([prefix '000.h5'], '/VZ', mult*VZ_DATA);
 ```
 
+The graph file is the same in both steady and transient state.
+
 ## Time step file
-The time step file for C2Vsim is:
+The time step file for the last decade of C2VSim is:
 ```
-TimeSteps = [0; cumsum(days_per_month(1:length(days_per_month)-1))];
-fid = fopen('c2vsim_STEP_monthly.ich','w');
-fprintf(fid, '%.0f\n', TimeSteps);
+Ndays = eomday(VelOut.YMD(itimes,1), VelOut.YMD(itimes,2));
+TS = [0; cumsum(Ndays)];
+fid = fopen(fullfile(input_files_path,'TimeStep10yrs.ich'),'w');
+fprintf(fid,'%.1f\n', TS);
 fclose(fid);
 ```
 ### Prepare particles
-The following code hand-picks some particle locations inside the sub-domain and sets the elevation 30 m below the top function. 
-```
-plot(polyout)
-part_TR = ginput;
-part_TR(:,3) = Ftop(part_TR(:,1),part_TR(:,2)) - 30;
-```
-and we write the particles to a file
-```
-fid = fopen('CV_particlesTR.ich','w');
-fprintf(fid, '# Test particle file in transient velocity field\n');
-fprintf(fid, '# Transient tracking requires the location and the release time in the field\n');
-fprintf(fid, '# Eid Sid X Y Z Time\n');
-fprintf(fid, '#\n');
-fprintf(fid, '%d %d %.3f %.3f %.3f %.2f\n', [ones(size(part_TR,1),1) (1:size(part_TR,1))' part_TR 8022*ones(size(part_TR,1),1)]');
-fclose(fid);
-```
-In transient state we have to set up the release time. The above snippet sets the release time to 8022. In the `TimeSteps` variable we see that 8022 is between the `264 - 265` step which is between `SEP - OCT/1995`. Therefore, these particles will be released the `OCT 17/1995`. (The `SEP 30/1995` is the 8005 day. `8022 - 8005 = 17`)  
+For this demo we have prepared two files. one with [particles](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_particlesTR01.dat) and one with [wells](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_wellsTR01.dat).
+
+In transient state we have to set up the release time. The above snippet sets the release time to 2161. In the `TimeSteps` variable we see that 2161 is between the `72` step which corresponds to `SEP 2011`. Therefore, these particles will be released the `30/SEP/2011`.  
 
 ## Run the particle tracking
-In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact, they are going to be so small that Euler method will give very accurate and smooth results. For the simulation the model input file is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).
-Among the step configuration parameters only the `nStepsTime = 2` is the one that controls the step. Essentially the code takes 2 steps within a time step.
+In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact, they are going to be so small that Euler method will give very accurate and smooth results.   
+For the main configuration file for the transient state is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).  
+Among the step configuration parameters the `nStepsTime = 2` is important in transient state simulation. This parameter controls how many steps to take within a time step. Therefore since the difference between two steps is a month, setting this to 2 will force the code to take a step every 15 days.
 
 The following figure shows the streamlines using backward (red) and forward (blue) tracking, with an age limit of 10,000 days.
 
