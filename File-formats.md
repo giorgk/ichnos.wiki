@@ -209,11 +209,11 @@ The format of the graph file is as follows
 ```
 X Y Z Ncell Nvel C1 C2 C3 ... V1 V2
 ```
-where </br>
+where   
 `X Y Z` are the coordinates of the point/element   
-`Ncell` is the number of points/elements that are connected with this row point/element.   </br>
-`Nvel` is the number of velocity points that are associated with this point/element.  </br>
-`C1 C2 ...` are the ids of the points/elements that this point/element is connected to.  </br>
+`Ncell` is the number of points/elements that are connected with this row point/element.  
+`Nvel` is the number of velocity points that are associated with this point/element.  
+`C1 C2 ...` are the ids of the points/elements that this point/element is connected to.  
 `V1 V2 ...` are the ids of the velocity points that are associated with this point/element.  
 
 While it may seem redundant to print the coordinates in both files the velocity and the graph. However, this is because it is possible that each row of the graph file it may not necessarily represent a point but an element. In that case the coordinates correspond to the barycenter of the element and each element may contain more than one velocity points. e.g for higher than linear order elements.
