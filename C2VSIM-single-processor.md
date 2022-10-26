@@ -440,15 +440,25 @@ fprintf(fid,'%.1f\n', TS);
 fclose(fid);
 ```
 ### Prepare particles
-For this demo we have prepared two files. one with [particles](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_particlesTR01.dat) and one with [wells](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_wellsTR01.dat).
+For this demo we have prepared two files. One for individual [particles](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_particlesTR01.dat) and for with [wells](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/CV_wellsTR01.dat).
 
-In transient state we have to set up the release time. The above snippet sets the release time to 2161. In the `TimeSteps` variable we see that 2161 is between the `72` step which corresponds to `SEP 2011`. Therefore, these particles will be released the `30/SEP/2011`.  
+In transient state we have to specify the release time. The above snippet sets the release time to 2161. In the `TimeSteps` variable we see that 2161 is between the `72` step which corresponds to `SEP 2011`. Therefore, these particles will be released the `30/SEP/2011`.  
 
 ## Run the particle tracking
-In transient state the steps size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact, they are going to be so small that Euler method will give very accurate and smooth results.   
-For the main configuration file for the transient state is the [c2vsim_config_TR.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_config_TR.ini) and the velocity configuration is the [c2vsim_TRvf_config.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/c2vsim_TRvf_config.ini).  
+In transient state the step size has to be at least as large as the time steps. The time steps are months therefore the steps will be generally very small. In fact, they are going to be so small that Euler method will give very accurate and smooth results. 
+
+The main configuration file for the transient state is the [c2vsim_CLOUD_TR_config.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files02/c2vsim_CLOUD_TR_config.in) and the velocity configuration is the [c2vsim_CLOUD_TR_vf.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files02/c2vsim_CLOUD_TR_vf.in).  
 Among the step configuration parameters the `nStepsTime = 2` is important in transient state simulation. This parameter controls how many steps to take within a time step. Therefore since the difference between two steps is a month, setting this to 2 will force the code to take a step every 15 days.
 
-The following figure shows the streamlines using backward (red) and forward (blue) tracking, with an age limit of 10,000 days.
+In the following figure we compare the streamlines between steady (blue) and transient (red) state.
 
- <img src="img/img3.png" alt="Streamlines around well" width="500"/>
+ <img src="img/ss_st.png" alt="Streamlines around well" width="400"/>
+
+ We can see that the steady state streamlines is a smoothed version of the transient state since the transient velocity field was repeated over and over. 
+
+
+
+The following plot shows the histograms of the streamline lengths and travel time. We can see that the length for the transient streamlines is are longer compared to steady, which is expected as their trajectories are more wiggly.  
+However the travel time is of the same order. This is because the steady state velocity is the average velocity. Although the transient streamlines are longer, the cumulative time of the low and high velocity segments is approximately equal to the cumulative average velocity.  
+
+ <img src="img/ss_st_Len_TT.png" alt="Streamlines around well" width="500"/>
