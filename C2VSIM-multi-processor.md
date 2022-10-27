@@ -1,6 +1,7 @@
 C2VSIM multiprocessor
 
-Before preparing the input data setup the C2VSim. This is identical to single processing and it is described [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation).
+In this guide we will create the files to run C2VSim in a multiprocessor mode where each processor traces a part of subdomain.   
+First make sure you have completed the [C2Vsim setup](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#setup-c2vsim-simulation) to generated the required files, eg. velocity and groundwater heads.
 
 ## Domain configuration
 ### Domain outline
@@ -10,7 +11,7 @@ See [here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#top---b
 
 ### Processors polygons
 
-In multi-core simulation each core contains a subset of the velocity cloud. The processor polygon file contains the boundaries of the 2D polygons that split the entire domain. Ideally the split should be so that each processor contains roughly the same number of velocity points. However, for demonstration purposes here we will split the domain into 4 subdomains using a rather simplistic way.
+In multi-core simulation each core contains a subset of the velocity cloud. The processor polygon file contains the boundaries of the 2D polygons that split the entire domain. Ideally the split should be done in a way that each processor contains roughly the same number of velocity points. However, for demonstration purposes here we will split the domain into 4 subdomains using a rather simplistic way.
 
 Read the data ([see more](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#domain-outline))
 ```
@@ -24,6 +25,7 @@ Split the domain into 4 equal parts along the y direction
 Dy = (max(yy) - min(yy))/4;
 ymin = min(yy);
 for ii = 1:4
+    proc_poly(ii,1).id = ii-1;
     proc_poly(ii,1).x = [min(xx) max(xx) max(xx) min(xx)]';
     proc_poly(ii,1).y = [ymin ymin ymin+Dy ymin+Dy]';
     ymin = ymin + Dy;
@@ -32,20 +34,21 @@ end
 Let's visualize the subdomains
 ```
 hold on
-plot(xx,yy)
+plot(xx,yy,LineWidth=2)
 for ii = 1:4
-    plot(proc_poly(ii,1).x([1 2 3 4 1]), proc_poly(ii,1).y([1 2 3 4 1])) 
+    plot(proc_poly(ii,1).x([1 2 3 4 1]), proc_poly(ii,1).y([1 2 3 4 1]),'--k',LineWidth=2) 
 end
+axis equal off
 ```
 <img src="img/cv_split_4_subdomains.png" alt="URFs for well 4" width="200"/>
 
-The velocity points are then associated with a processor id.
+The velocity points can be then associated with a processor id.   
+:information_source: The processor ids always start with 0.
 
+#### Setup buffer zone
+ For the **CLOUD** type each processor contains a number of points that are within the processor polygon and a number of points around the processor polygons if they exist. These points are defined by the offseting outwards the processor polygons by a considering a buffer distance. The buffer is an important parameter. To set a reasonable buffer value examine an area with low density of velocity points and set the buffer so that there are at least 2 layers of velocity points outside the processor polygons.
 
-#### **Point Cloud without Graph** 
- For **Cloud** type without graph, each processor contains a number of points that lie inside and around the processor polygon. These points are defined by the extended processor polygons. To define the extended polygons we set a buffer value and offset outwards the processor polygons. The buffer is an important parameter. A rule of thumb to set an appropriate value is to examine an area with low density of velocity points and set the buffer so that there are at least 2 velocity nodes outside the processor polygon.
-
-In our example we set the buffer width to 5 km. The extended polygons are the calculated as
+In our example we set the buffer distance to 5 km. The extended polygons are the calculated as
 ```
 buffer = 5000;
 for ii = 1:4
@@ -53,7 +56,8 @@ for ii = 1:4
     ext_poly(ii,1).y = proc_poly(ii,1).y + [-buffer; -buffer; buffer ; buffer ];
 end
 ```
-The following snippet plots the velocity points the processor polygons and the extended polygons with buffer = 5000. We have also zoom to a low density area and we can see that at least two velocity points are included in the buffer zone.
+The following snippet plots the velocity points, the processor polygons and the extended polygons with buffer = 5000. We have also zoom to a low density area and we can see that at least two layers of velocity points are included in the buffer zone.  
+(Before executing the code make sure you have load the velocity and calculated the BCX_3310 and BCY_3310 variables [see here](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#velocity-field-configuration))
 ```
 clf
 hold on
@@ -68,24 +72,14 @@ axis off
 ```
 <img src="img/cv_split_4_subdomains_ext.png" alt="URFs for well 4" width="400"/>
 
-Last we can print the data into the files
-- Processor polygon file
+
+Now we can print the data into a file
 ```
 fid = fopen(fullfile(input_files_path, 'c2vsim_4proc_polys.ich'), 'w');
 fprintf(fid,'%d\n', length(proc_poly));
 for ii = 1:length(proc_poly)
-   fprintf(fid, '%d %d\n', [ii-1 length(proc_poly(ii,1).x)]); 
+   fprintf(fid, '%d %d\n', [proc_poly(ii,1).id length(proc_poly(ii,1).x)]); 
    fprintf(fid, '%.2f %.2f\n', [proc_poly(ii,1).x proc_poly(ii,1).y]');
-end
-fclose(fid);
-```
-- Extended polygon file (In the current version this is not use)
-```
-fid = fopen(fullfile(input_files_path, 'c2vsim_4ext_polys.ich'), 'w');
-fprintf(fid,'%d\n', length(ext_poly));
-for ii = 1:length(ext_poly)
-   fprintf(fid, '%d %d\n', [ii-1 length(ext_poly(ii,1).x)]); 
-   fprintf(fid, '%.2f %.2f\n', [ext_poly(ii,1).x ext_poly(ii,1).y]');
 end
 fclose(fid);
 ```
@@ -99,16 +93,33 @@ The velocity fields will be printed into `nproc` files. Each file will contain t
 ```
 for ii = 1:length(proc_poly)
     in = inpolygon(VEL_DATA(:,1), VEL_DATA(:,2), proc_poly(ii,1).x, proc_poly(ii,1).y);
-    VEL_DATA(in,4) = ii - 1;
+    VEL_DATA(in,4) = proc_poly(ii,1).id;
 end
 ```
+
+Let's first inspect visually the processor id assignment
+```
+figure()
+clf
+hold on
+for ii = 1:length(proc_poly)
+    idx = VEL_DATA(:,4) == proc_poly(ii,1).id;
+    plot3(VEL_DATA(idx,1), VEL_DATA(idx,2), VEL_DATA(idx,3),'.')
+end
+axis off
+view(-12,62)
+```
+<img src="img/CV_vel_pnts_multi.png" alt="Velocity points by processor" width="500"/>
+
+---------------------------------
 #### **Point Cloud without Graph** 
-Next we can write the data as either ASCII or HDF5  
+If there is no graph we can write the data into separate files for each processor. Note that each file contains the data for the extended processor polygons.
+The data can be either ASCII or HDF5  
 - ASCII 
 ```
 for ii = 1:length(ext_poly)
     in = inpolygon(VEL_DATA(:,1), VEL_DATA(:,2), ext_poly(ii,1).x, ext_poly(ii,1).y);
-    fid = fopen(['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.ich'],'w');
+    fid = fopen(fullfile('input_files03',['c2vsim_VelCLOUD_SSM_' num2str(ii-1,'%04d') '.ich']),'w');
     fprintf(fid, '%.3f %.3f %.3f %d %.2f %.2f %.5f %.5f %.5f\n', VEL_DATA(in,:)');
     fclose(fid);
 end
@@ -125,9 +136,11 @@ for ii = 1:length(ext_poly)
     h5write(['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.h5'], '/VXYZ', VEL_DATA(in,[7 8 9]));
 end
 ```
-
+--------------------------
 #### **Point Cloud with Graph** 
-In multi-processing the generation of a graph is a bit complex because we have to reassign the ids of the nodes. However, we do not need to assign a buffer for an extended polygon as the following loop takes care of that. The loop has many nested loops and it is quite time-consuming. But you need to do it only once.
+To execute the following snippet you need to run the code snippets from the [single processor graph guide](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor#graph-file). Run the first two code snippets to generate the `mesh3D_graph` variable.
+
+In multi-processing the generation of the graph is quite complex because we have to reassign the ids of the nodes within the graph. The loop has several nested loops and it is quite time-consuming. But you need to do it only once.
 ```
 for ii = 1:length(proc_poly)
     % find the velocity nodes in the processor ii
@@ -161,7 +174,7 @@ for ii = 1:length(proc_poly)
     end
     
     % Print the velocity file
-    fn = fullfile(input_files_path, ['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.h5']);
+    fn = fullfile(input_files_path, ['c2vsim_VelCLOUD_SSMG_' num2str(ii-1,'%04d') '.h5']);
     if exist(fn,'file') == 2
         delete(fn);
     end
@@ -176,23 +189,23 @@ for ii = 1:length(proc_poly)
     h5write(fn, '/VXYZ', proc_VEL_DATA(:,[7 8 9]));
     
     % Print the Graph file
-    fid = fopen(fullfile(input_files_path, ['c2vsim_SS_05_15_4proc_' num2str(ii-1,'%04d') '.grph']), 'w');
+    fid = fopen(fullfile(input_files_path, ['c2vsim_VelCLOUD_SSMG_' num2str(ii-1,'%04d') '.grph']), 'w');
     for jj = 1:length(proc_graph)
-        fprintf(fid, '%d', length(proc_graph{jj}));
-        fprintf(fid, ' %d', proc_graph{jj});
+        fprintf(fid, '%.2f %.2f %.2f', proc_VEL_DATA(jj,1:3));
+        fprintf(fid, '%d %d', [length(proc_graph{jj}) 1]);
+        fprintf(fid, ' %d', [proc_graph{jj}' jj] - 1);
         fprintf(fid, '\n');
     end
     fclose(fid);
-    
 end
 ```
 
 
 ## Initial particle positions
-In this example we will randomly generate 1000 particles across the entire Central Valley and we will trace them backwards starting 50 and 100 m below the ground surface. The following code generates particles that are at least 5 km apart.
+In this example we will randomly generate 2000 particles across the entire Central Valley and we will trace them forward starting at 2 m below the ground surface. The following code generates particles that are at least 4 km apart.
 ```
-nParticles = 1000;
-min_dist = 5000;
+nParticles = 2000;
+min_dist = 4000;
 cnt = 0;
 xmin = min(xx);
 xmax = max(xx);
@@ -221,16 +234,8 @@ end
 Next we calculate the starting elevation
 ```
 Ftop = scatteredInterpolant(X_3310, Y_3310, TopElev, 'linear');
-Fbot = scatteredInterpolant(X_3310, Y_3310, Bottom_elev, 'linear');
 pTop = Ftop(particles(:,1),particles(:,2));
-pBot = Fbot(particles(:,1),particles(:,2));
-idx = find(pTop - 100 > pBot);
-particles(idx,3) = pTop(idx) - 50; 
-particles(idx,4) = pTop(idx) - 100;
-idx = find(pTop - 100 < pBot);
-particles(idx,3) = pBot(idx) +10;
-particles(idx,4) = (pTop(idx) + pBot(idx))/2;
-particles = [particles(:,[1 2 4]); particles(:,[1 2 3])];
+particles(:,3) = pTop - 2; 
 ```
 and last we write them to a file
 ```
@@ -240,46 +245,42 @@ fprintf(fid, '#\n');
 fprintf(fid, '%d %d %.3f %.3f %.3f 0\n', [ones(size(particles,1),1) [1:size(particles,1)]' particles]');
 fclose(fid);
 ```
+You can get the particle input file [here](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files03/CV_scattered_particles.dat).
+
 ## Run particle tracking
-To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_config_multi.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_config_multi.ini) 
-and the velocity configuration file [c2vsim_CLOUD_vf_mulit.ini](https://github.com/giorgk/ichnos/blob/master/WikiExamples/CLOUD/c2vsim_CLOUD_vf_mulit.ini).
+To run the code set up the two configuration files, the  main configuration file [c2vsim_CLOUD_SSM_config.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files03/c2vsim_CLOUD_SSM_config.ini) 
+and the velocity configuration file [c2vsim_CLOUD_SSM_vf.ini](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files03/c2vsim_CLOUD_SSM_vf.ini).
 To run the code in parallel use the following command
 ```
-C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_CLOUD_config_multi.ini
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_CLOUD_SSM_config.ini
 ```
+
+In the following run we set the parameter `ParticlesInParallel = 500` which will force Ichnos to trace particles into groups of 500s. The purpose of this parameter is to avoid printing a large number of data into a single file which is not easy to manage.
+
 The number after the `-n` argument is the number of processors to use. Needless to say that this number has to be consistent with the input files.
 
 ### Output without graph
-The output of particle tracking code after finishing reading the input files will be similar to this.
+The output of particle tracking code after reading the input files when graph is enabled is the following.
 ```
 Tracing particles...
-||    Simulating from 0 - 299 out of 1000
-||              Number of active particles: 2 --------
+||    Simulating from 0 - 499 out of 2000
+||              Number of active particles: 7 --------
 ||              Number of active particles: 0 --------
-||    Simulating from 300 - 599 out of 1000
-I have found 2 points around (-22168.6,-77833.4,49.2548) within the initial diameter of 3000. Consider increasing the Initial diameter
-I have found 2 points around (-18377.3,-87159.4,49.6828) within the initial diameter of 3000. Consider increasing the Initial diameter
-I have found 2 points around (-133816,140754,25.5416) within the initial diameter of 3000. Consider increasing the Initial diameter
-||              Number of active particles: 5 --------
+||    Simulating from 500 - 999 out of 2000
+||              Number of active particles: 7 --------
 ||              Number of active particles: 0 --------
-||    Simulating from 600 - 899 out of 1000
-||              Number of active particles: 4 --------
+||    Simulating from 1000 - 1499 out of 2000
+||              Number of active particles: 6 --------
 ||              Number of active particles: 0 --------
-||    Simulating from 900 - 999 out of 1000
-||              Number of active particles: 1 --------
+||    Simulating from 1500 - 1999 out of 2000
+||              Number of active particles: 6 --------
 ||              Number of active particles: 0 --------
 Particle tracking completed. You can now gather the streamlines by running:
-./ichnos -c c2vsim_config_multi.ini -g -n 4 -i 4
-Ichnos Finished at Fri Sep 10 13:30:08 2021
+./ichnos -c c2vsim_CLOUD_SSM_config.ini -g -n 4 -i 4
+Ichnos Finished at Thu Oct 27 02:32:07 2022
 ```
-In this example we set the option `ParticlesInParallel = 300` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 300 particles. 298 particles terminated their paths within the locally owned the processor velocity field. 2 of them required to continue their paths in a nearby processor. This process continue until all particles have been traced.
+In this example we set the option `ParticlesInParallel = 500` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 500 particles. 493 particles terminated their paths within the locally owned velocity field. 7 of them continued their paths in an adjacent processor where the particle tracking terminated as the next iterations not active particle remained. Once the tracking was completed for the first 500 particles their trajectories were printed into files and the code continued to trace the next 500 particles. 
 
-In the above output we see a warning that only 2 points were found in the vicinity of the current particle position. This warning requires further examination. For example in our case we clearly see that more than 3 points lie inside the circle with 3 km diameter. The algorithm however found only 2 because the particle position was very close to the top boundary and only 2 velocity points were close to that elevation. In this case the initial diameter should not be changed.
-
-<img src="img/warning_example.png" alt="URFs for well 4" width="400"/>
-
-### Output with graph
-Using graph the initial diameter is not used and therefore there is no need for guessing an appropriate value.
 
 ### Gather mode
 Up to this point each processor has printed the particle trajectories in separate files. Nevertheless, there are particles that their trajectories have been printed in multiple files.
@@ -289,24 +290,27 @@ Run in gather mode as
 ```
 ./ichnos -c c2vsim_config_multi.ini -g -n 4 -i 4
 ```
-Note that in the gather mode we run the code using one processor only. The output of the code is similar to the following
+Note that in the gather mode the code should run using one processor only. The output of the code is similar to the following
 ```
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0000.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0001.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0002.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0000_proc_0003.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0000.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0001.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0002.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0001_proc_0003.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0000.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0001.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0002.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0002_proc_0003.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0000.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0001.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0002.traj
-Reading ... c2vsim_SS_multi__ireal_0000_iter_0003_proc_0003.traj
+Reading input data...
+--> Configuration file: c2vsim_CLOUD_SSM_config.ini
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0000_proc_0000.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0000_proc_0001.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0000_proc_0002.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0000_proc_0003.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0001_proc_0000.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0001_proc_0001.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0001_proc_0002.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0001_proc_0003.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0002_proc_0000.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0002_proc_0001.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0002_proc_0002.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0002_proc_0003.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0003_proc_0000.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0003_proc_0001.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0003_proc_0002.traj
+Reading ... OUT_01/CLOUD_SSM_ireal_0000_iter_0003_proc_0003.traj
+Ichnos Finished at Thu Oct 27 02:46:07 2022
 ```
 This will generate 4 files with name `prefix_ireal_0000_gather_iter_####.traj` where the `iter` number will be from 0 to the `-i` flag minus 1 e.g 0000, 0001, 0002, 0003
 
