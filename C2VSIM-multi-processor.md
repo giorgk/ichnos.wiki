@@ -202,7 +202,7 @@ end
 
 
 ## Initial particle positions
-In this example we will randomly generate 2000 particles across the entire Central Valley and we will trace them forward starting at 2 m below the ground surface. The following code generates particles that are at least 4 km apart.
+In this example we will randomly generate 2000 particles across the entire Central Valley and we will trace them forward starting at 3 m below the ground surface. The following code generates particles that are at least 4 km apart.
 ```
 nParticles = 2000;
 min_dist = 4000;
@@ -212,11 +212,12 @@ xmax = max(xx);
 ymin = min(yy);
 ymax = max(yy);
 cv_shape = polyshape(c2vsim_outline.X, c2vsim_outline.Y);
+cv_buff = polybuffer(cv_shape,-5000);
 particles = [];
 while cnt < nParticles
    xr = xmin + (xmax - xmin)*rand; 
    yr = ymin + (ymax - ymin)*rand; 
-   in = cv_shape.isinterior(xr, yr);
+   in = cv_buff.isinterior(xr, yr);
    if in
        if cnt == 0
            particles = [particles; xr yr];
@@ -233,9 +234,13 @@ end
 ```
 Next we calculate the starting elevation
 ```
-Ftop = scatteredInterpolant(X_3310, Y_3310, TopElev, 'linear');
-pTop = Ftop(particles(:,1),particles(:,2));
-particles(:,3) = pTop - 2; 
+for ii = 1:size(particles,1)
+    [c, d] = sort(sqrt((X_3310(:,1) - particles(ii,1)).^2 + (Y_3310(:,1) - particles(ii,2)).^2));
+    idx = find(c <= 4000);
+    w = 1./(c(idx).^3);
+    w = w/sum(w);
+    particles(ii,3) = sum(w.*TopElev(d(idx))) - 3;
+end 
 ```
 and last we write them to a file
 ```
@@ -264,27 +269,36 @@ The output of particle tracking code after reading the input files when graph is
 ```
 Tracing particles...
 ||    Simulating from 0 - 499 out of 2000
-||              Number of active particles: 7 --------
+||              Number of active particles: 18 --------
+||              Number of active particles: 1 --------
 ||              Number of active particles: 0 --------
 ||    Simulating from 500 - 999 out of 2000
-||              Number of active particles: 7 --------
+||              Number of active particles: 13 --------
+||              Number of active particles: 2 --------
+||              Number of active particles: 1 --------
+||              Number of active particles: 1 --------
+||              Number of active particles: 1 --------
+||              Number of active particles: 1 --------
+||              Number of active particles: 1 --------
+||              Number of active particles: 1 --------
 ||              Number of active particles: 0 --------
 ||    Simulating from 1000 - 1499 out of 2000
-||              Number of active particles: 6 --------
+||              Number of active particles: 16 --------
 ||              Number of active particles: 0 --------
 ||    Simulating from 1500 - 1999 out of 2000
-||              Number of active particles: 6 --------
+||              Number of active particles: 16 --------
 ||              Number of active particles: 0 --------
 Particle tracking completed. You can now gather the streamlines by running:
 ./ichnos -c c2vsim_CLOUD_SSM_config.ini -g -n 4 -i 4
-Ichnos Finished at Thu Oct 27 02:32:07 2022
+Ichnos Finished at Fri Oct 28 15:50:20 2022
 ```
-In this example we set the option `ParticlesInParallel = 500` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 500 particles. 493 particles terminated their paths within the locally owned velocity field. 7 of them continued their paths in an adjacent processor where the particle tracking terminated as the next iterations not active particle remained. Once the tracking was completed for the first 500 particles their trajectories were printed into files and the code continued to trace the next 500 particles. 
+In this example we set the option `ParticlesInParallel = 500` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 500 particles. 482 particles terminated their paths within the locally owned velocity field. 18 of them continued their paths in an adjacent processor where the particle tracking terminated for the 17 and 1 particle required one mode exchange. Once the tracking was completed for the first 500 particles their trajectories were printed into files and the code continued to trace the next 500 particles.   
+We can see that during the second group of 500 streamlines there was one that exchanged processors 9 time. This is common when the streamlines are traced between the borders of the subomains.
 
 
 ### Gather mode
 Up to this point each processor has printed the particle trajectories in separate files. Nevertheless, there are particles that their trajectories have been printed in multiple files.
-To join the particle trajectories we have to run the code in `gather` mode. At the very end the code provides an important hint about the gather command and the appropriate parameters.
+To join the particle trajectories we have to run the code in `gather` mode. At the very end, the code provides an important information about the gather command and the appropriate parameters.
 
 Run in gather mode as
 ```
@@ -314,5 +328,5 @@ Ichnos Finished at Thu Oct 27 02:46:07 2022
 ```
 This will generate 4 files with name `prefix_ireal_0000_gather_iter_####.traj` where the `iter` number will be from 0 to the `-i` flag minus 1 e.g 0000, 0001, 0002, 0003
 
-The following figure shows the trajectories of some particles in the area around Kaweah and Kings river.
-<img src="img/img4.png" alt="URFs for well 4" width="600"/>
+The following figure shows the trajectories of the particles coloured according to their velocity and travel time.
+<img src="img/CVmapVelTime.png" alt="URFs for well 4" width="600"/>
