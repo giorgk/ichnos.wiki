@@ -147,6 +147,9 @@ To run Ichnos on a single processor execute the following on a terminal
 ```
 ichnos.exe -c c2vsim_MESH2D_ELEM_SS_config.ini
 ```
+The links point to the [main input file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/c2vsim_MESH2D_ELEM_SS_config.ini) and the [velocity configuration file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/c2vsim_MESH2D_ELEM_SS_vf.ini)
+
+
 Read the results in matlab as
 ```
 s = readICHNOStraj(fullfile('input_files01','OUT_ELEM','MESH2D_SS_ELEM_iter_0000.traj'));
@@ -181,8 +184,8 @@ for ii = 1:4
     VZ = [VZ; VelOut.VZ(:,385:504,ii)];
 end
 ```
-- ASCII
-For ASCII format each component is a separate matrix
+- ASCII   
+For ASCII format each component is a separate file with the correct suffix (e.g. prefixV#_procid.suffix)
 ```
 % VX
 frmt = ['%.3f' repmat(' %.3f',1,119) '\n'];
@@ -201,8 +204,8 @@ fprintf(fid,frmt, VZ');
 fclose(fid);
 ```
 
-- HDF5
-For HDF5 format all velocity components are printed into one file as follows:
+- HDF5   
+For HDF5 format all velocity components are printed into one file under different datasets:
 ```
 prefix = fullfile('input_files01','c2vsim_VelELEM_TR_');
 h5create([prefix '000.h5'],'/VX',[size(VX,1) size(VX,2)], 'Datatype','single');
@@ -212,3 +215,9 @@ h5write([prefix '000.h5'], '/VY', mult*VY);
 h5create([prefix '000.h5'],'/VZ',[size(VZ,1) size(VZ,2)], 'Datatype','single');
 h5write([prefix '000.h5'], '/VZ', mult*VZ);
 ```
+
+The model runs in a similar way as in the steady state:
+```
+ichnos.exe -c c2vsim_MESH2D_ELEM_TR_config.ini
+```
+The links point to the [main input file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/c2vsim_MESH2D_ELEM_TR_config.ini) and the [velocity configuration file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files01/c2vsim_MESH2D_ELEM_TR_vf.ini)

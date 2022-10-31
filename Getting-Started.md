@@ -36,7 +36,7 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 ### Examples based on C2VSim
 - [C2VSim on a single processor or as thread](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
 - [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
-[C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
+- [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO)
 
 
 
@@ -48,6 +48,6 @@ The following three tutorials show how to prepare the files for each type. In al
 - [Element Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
 - [Node Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Node-Mesh)
 
-:x: I've found an error in the C2VSim simulation setup therefore the following guide have to be updated :x:
+:x: I've found an error in the C2VSim simulation setup therefore the following guide has to be updated :x:
 - [Face Interpolation example](https://github.com/giorgk/ichnos/wiki/C2VSim-Face-Mesh)
 
