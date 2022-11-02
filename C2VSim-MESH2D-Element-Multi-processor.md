@@ -99,7 +99,7 @@ for ii = 1:length(proc_poly)
     SplitData(ii,1).MSH = MSH_proc;
 end
 ```
-Print the Node, Elevation and Mesh file
+Print the Node, Elevation and Mesh files
 ```
 for ii = 1:length(proc_poly)
     fid = fopen(fullfile(input_files_path,['c2vsim_Nodes_000' num2str(ii-1) '.ich']),'w');
@@ -120,7 +120,30 @@ end
 Run the code snippets of [this section](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh#steady-state) to calculate the `Vx_av, Vy_av, Vz_av` variables.
 
 Each element is associated with one velocity therefore we will use the splitted element indices.
-
+```
+mult = 1000000;
+for ii = 1:4
+    Vx_av_proc = Vx_av(SplitData(ii,1).ei_id,:);
+    Vy_av_proc = Vy_av(SplitData(ii,1).ei_id,:);
+    Vz_av_proc = Vz_av(SplitData(ii,1).ei_id,:);
+    
+    nvel_p = size(Vx_av_proc,1)*size(Vx_av_proc,2);
+    mult = 1000000;
+    VEL_DATA = [
+        reshape(Vx_av_proc, nvel_p, 1)*mult ... % VX
+        reshape(Vy_av_proc, nvel_p, 1)*mult ... % VY
+        reshape(Vz_av_proc, nvel_p, 1)*mult ... % VZ
+    ];
+    fid = fopen(fullfile(input_files_path,['c2vsim_VelELEM_SSM_000' num2str(ii-1) '.ich']),'w');
+    fprintf(fid,'%.3f %.3f %.3f\n', VEL_DATA');
+    fclose(fid);
+end
+```
+Run the model using the [main configuration file]() and the [velocity configuration file]().    
+Here we execute the program with 4 processors equal to the number of subdomains.   
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_MESH2D_ELEM_SSM_config.ini
+```
 
 
 
