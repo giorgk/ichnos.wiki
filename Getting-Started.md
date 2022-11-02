@@ -18,14 +18,14 @@ The data preparation is slightly different depending on the number of processors
 - [C2VSim on a single processor or as threaded](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor)
 
 - [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
-- [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
+- :construction: [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
 
 ### Hypothetical example (Coming soon)
-- [Based on Modflow simulation]()
-- [Based on AMR simulation code]()
+- :construction: [Based on Modflow simulation]()
+- :construction: [Based on AMR simulation code]()
 
 ### Examples based on CVHM (Coming soon)
-- [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors))
+- :construction: [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors))
 
 
 ## MESH2D
@@ -35,8 +35,8 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 3. __Face__ The velocity is defined on the faces of the elements.
 ### Examples based on C2VSim
 - [C2VSim on a single processor or as thread](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
-- [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
-- [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO)
+- [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSim-MESH2D-Element-Multi-processor)
+- :construction: [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO)
 
 
 

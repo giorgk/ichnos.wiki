@@ -139,7 +139,7 @@ for ii = 1:4
     fclose(fid);
 end
 ```
-Run the model using the [main configuration file]() and the [velocity configuration file]().    
+Run the model using the [main configuration file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files04/c2vsim_MESH2D_ELEM_SSM_config.ini) and the [velocity configuration file](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/input_files04/c2vsim_MESH2D_ELEM_SSM_vf.ini).    
 Here we execute the program with 4 processors equal to the number of subdomains.   
 ```
 C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c c2vsim_MESH2D_ELEM_SSM_config.ini
