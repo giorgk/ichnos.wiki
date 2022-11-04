@@ -2,7 +2,7 @@ Here we will show how to post-process the Modflow output and prepare it for Ichn
 
 ### Set up the input file path
 ```
-input_dir = fullfile('path','to','dir');
+input_files_path = fullfile('input_files05');
 ```
 
 # Domain
@@ -10,19 +10,19 @@ input_dir = fullfile('path','to','dir');
 The domain in this example is a rectangular box with dimensions 12 x 6 km.
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
-fid = fopen(fullfile(input_dir, 'mp_test_outline.ich'), 'w');
+fid = fopen(fullfile(input_files_path, 'mp_test_outline.ich'), 'w');
 fprintf(fid, '%d %d\n', [size(domain_poly,1) 1]);
 fprintf(fid, '%.1f %.1f\n', domain_poly');
 fclose(fid);
 ```
 ## Top
-The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes but provide information of the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside.
+The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes and provide information on the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside.
 ```
 a = (10-6)/12000; % slope
 b = 6; % intercept
 ftop = @(x) a.*x+b;
 d = [-1 -1;12001 -1;12001 6001; -1 6001];
-fid = fopen(fullfile(input_dir, 'mp_test_top.ich'), 'w');
+fid = fopen(fullfile(input_files_path, 'mp_test_top.ich'), 'w');
 fprintf(fid, 'MESH2D\n');
 fprintf(fid, '%d %d %.2f\n', [4 1 12000]);
 fprintf(fid, '%.1f %.1f %.7f\n', [d ftop(d(:,1))]');
