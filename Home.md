@@ -88,10 +88,16 @@ ProcessorPolys = path\to\proc_subdomains.ich
 ## Section StepConfig
 The step configuration options are the following:
 - **Method**: This sets the method to calculate the next step. Valid options are:
-   - Euler: The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway.
-    - RK2: 2nd order Runge-Kutta. Requires 2 velocity calculations per step.
-    - RK4:  4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger.
-    - RK45: Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure.
+    
+    | Method  | Description |
+    |-------------|-------------|
+    |    Euler    | The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway.|
+    | RK2 | 2nd order Runge-Kutta. Requires 2 velocity calculations per step.|
+    | RK4 | 4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger.|
+    | RK45 | Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure.|
+    | RAL | Ralston's method is a 2nd order method similar to RK2 with a minimum local error bound. |
+    | PECE | Predict-Evaluate-Correct-Evaluate or predictor corrector method it is an iterative method calculate the next step correcting iteratively the previous estimation. Requires `k` iterations where `k` is the order of the method a user defined parameter.  | 
+
 - **Direction**: Defines the direction of tracing.  Negative values indicate backward tracing and positive values (including 0) indicate forward particle tracking.
 - **StepSize**: The length of the step size. In case of RK45 this is only the initial step.
 - **StepSizeTime**: The length of the step size in time units.
@@ -130,6 +136,11 @@ increasRatechange = 1.5
 limitUpperDecreaseStep = 0.15
 Tolerance = 0.1
 ```
+
+## Section PECE
+The following options are used only with the PECE method
+- **Order**: It's the order of PECE method or the number of iterations.
+- **Tolerance**: If the predictions of two consecutive iterations have a difference less that `Tolerance`, PECE stops the iterations. 
 
 ## Section StoppingCriteria
 The following is a list of stopping criteria to avoid the algorithm run forever when the particles are stuck in the flow field.
