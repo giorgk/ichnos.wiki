@@ -136,7 +136,7 @@ The step configuration options are the following:
   <tr>
     <td rowspan="6"></td>
     <td>Euler</td>
-    <td>The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway</td>
+    <td>The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is recommended for transient state velocity fields where the step size is very small anyway</td>
   </tr>
   <tr>
     <td>RK2</td>
