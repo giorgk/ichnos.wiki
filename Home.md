@@ -33,7 +33,7 @@ While any extension works, it is recommended to use the extension `*.ini` becaus
 
 There are two important configuration files. The **Model** or **Main** configuration file which is explained next and the [velocity configuration file](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file) which sets all the data to describe the velocity field.
 
-# Model Configuration file
+# Main Configuration file
 The main configuration file sets the parameters for the particle tracking options, the description of the domain, the input output files etc.
 
 The file is divided into several sections. The sections can be listed in any order. To set a section use the following format
@@ -42,10 +42,34 @@ The file is divided into several sections. The sections can be listed in any ord
 ```
 Lines that start with `#` are ignored and can be used for comments.
 
-**Warning**
-:warning:_Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, the options that take scalar values but they are not required, they should either not be listed at all or if they are listed should have dummy values._ :warning:
+
+:information_source: _Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, options that take scalar values and they are not required, they should either not be listed at all or if they are listed they should have dummy values._ :information_source:
 
 ## Section Velocity
+
+<table>
+  <tr>
+    <td>Options</td>
+    <td>Values</td>
+    <td>Description</td>
+  </tr>
+  <tr>
+    <td rowspan="3">Three</td>
+    <td>Values</td>
+    <td>Description</td>
+  </tr>
+   <tr>
+    <td rowspan="3">Three</td>
+    <td>Values</td>
+    <td>Description</td>
+  </tr>
+   <tr>
+    <td rowspan="3">Three</td>
+    <td>Values</td>
+    <td>Description</td>
+  </tr>
+</table>
+
 The velocity section of the main configuration file contains the following options
 - **XYZType**: Defines the type of the structure that supports the velocity. Typically, the velocity is defined on points or elements or faces etc. At this point there are 2 types avaliable:
     * __CLOUD__: This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.
