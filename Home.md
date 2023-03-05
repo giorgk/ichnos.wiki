@@ -3,7 +3,7 @@ Welcome to the Ichnos wiki!
 Here you can find information about how to prepare the input files, run the code and reading the results. 
 
 To run the code one has to create a number of input files which describe the domain boundaries and the velocity field. There are also several options for each simulation. All the options are defined under two main files:
-* [Main configuration](https://github.com/giorgk/ichnos/wiki#model-configuration-file) file.
+* [Main configuration](https://github.com/giorgk/ichnos/wiki#main-configuration-file) file.
 * [Velocity configuration](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file)  file.
 
 # Run Ichnos
@@ -46,7 +46,7 @@ Lines that start with `#` are ignored and can be used for comments.
 :information_source: _Not all the options are mandatory but most of them are. Options that expect strings as input e.g. filenames can be empty. However, options that take scalar values and they are not required, they should either not be listed at all or if they are listed they should have dummy values._ :information_source:
 
 ## Section Velocity
-
+The velocity section of the main configuration file contains the following options
 <table>
   <tr>
     <td>Options</td>
@@ -90,16 +90,6 @@ Lines that start with `#` are ignored and can be used for comments.
   </tr>
 </table>
 
-The velocity section of the main configuration file contains the following options
-- **XYZType**: Defines the type of the structure that supports the velocity. Typically, the velocity is defined on points or elements or faces etc. At this point there are 2 types avaliable:
-    * __CLOUD__: This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.
-    * __MESH2D__: This corresponds to velocities calculated from numerical simulations that use an extruded mesh in the z direction.
-- **Type**: Defines the velocity type. It must be a keyword from the following:
-    * __DETRM__: This for steady and transient state deterministic velocity fields.
-    * __STOCH__: This is a used for stochastic velocity types (Experimental).
-    * __RWPT__: This is used for Random walk (under development)
-- **ConfigFile**: This is velocity configuration file. Similarly to the main configuration file it is recommended to use the extension *.ini. 
-
 The section should look like the following:
 ```
 [Velocity]
@@ -114,11 +104,12 @@ This section sets options about the domain of the flow field
 Since Ichnos was developed with groundwater flow fields in mind, it is assumed that the flow domains are defined by a horizontal polygon along x and y.
 The vertical boundaries are defined as top and bottom 2D functions.
 
-Requires the following options
-- **Outline**: The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline).
-- **TopFile**: This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom). If the top is constant you can supply a scalar number. 
-- **ProcessorPolys**: If more than one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)
-
+|Options | Values| Description|
+|--------|----|-----|
+|Outline| `[string]`| The file name that contains the information of the horizontal polygon. The format of the file is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#outline)|
+|TopFile|`[string]` or `[double]`| This is the file name that contains the information for the top boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom). If the top is constant you can supply a scalar number. |
+|BottomFile|`[string]` or `[double]`|This is the file name that contains the information for the bottom boundary of the domain. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom). If the Bottom is constant you can supply a scalar number. If the bottom elevation is defined on the same points as the top you can omit this file. |
+|ProcessorPolys|`[string]`|If more than one processor is used for the simulation this file describes the boundaries of the processor domains. The format is described [here](https://github.com/giorgk/ichnos/wiki/File-formats#processorpolys-and-expandedpolys)|
 
 The section should look like the following:
 ```
@@ -131,23 +122,73 @@ ProcessorPolys = path\to\proc_subdomains.ich
 
 ## Section StepConfig
 The step configuration options are the following:
-- **Method**: This sets the method to calculate the next step. Valid options are:
-    
-    | Method  | Description |
-    |-------------|-------------|
-    |    Euler    | The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway.|
-    | RK2 | 2nd order Runge-Kutta. Requires 2 velocity calculations per step.|
-    | RK4 | 4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger.|
-    | RK45 | Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure.|
-    | RAL | Ralston's method is a 2nd order method similar to RK2 with a minimum local error bound. |
-    | PECE | Predict-Evaluate-Correct-Evaluate or predictor corrector method it is an iterative method calculate the next step correcting iteratively the previous estimation. Requires `k` iterations where `k` is the order of the method a user defined parameter.  | 
 
-- **Direction**: Defines the direction of tracing.  Negative values indicate backward tracing and positive values (including 0) indicate forward particle tracking.
-- **StepSize**: The length of the step size. In case of RK45 this is only the initial step.
-- **StepSizeTime**: The length of the step size in time units.
-- **nSteps**: The number of steps to take within the area of influence of the closest point.
-- **nStepsTime**: The number of steps to divide the time steps. This is meaningful in transient state velocity fields.  
-- **minExitStepSize** When the particles are about to exit the domain it's a good practice to reduce the step. This is particularly important for the RK45 where the step can get quite large. This set the maximum step size when the particle is about to leave the domain.
+<table>
+  <tr>
+    <td>Options</td>
+    <td>Values</td>
+    <td>Description</td>
+  </tr>
+  <tr>
+    <td colspan="2">Method</td>
+    <td> This sets the method to calculate the next step. Valid options are:</td>
+  </tr>
+  <tr>
+    <td rowspan="6"></td>
+    <td>Euler</td>
+    <td>The simplest and fastest but not so accurate Euler method. Requires 1 velocity calculation per step but the step size has to be quite small. This is also recommended for transient state velocity fields where the step size is very small anyway</td>
+  </tr>
+  <tr>
+    <td>RK2</td>
+    <td>2nd order Runge-Kutta. Requires 2 velocity calculations per step</td>
+  </tr>
+  <tr>
+    <td>RK4</td>
+    <td>4nd order Runge-Kutta. Requires 4 velocity calculations per step. Its more time-consuming but the step can be a bit larger</td>
+  </tr>
+  <tr>
+    <td>RK45</td>
+    <td>Adaptive Runge-Kutta. Requires 6 velocity calculations per step. Adapts the step according to the error. If the error is small can take larger steps. If the error is large reduces the step and reevaluates. It's more advance but requires more parameters to configure</td>
+  </tr>
+  <tr>
+    <td>RAL</td>
+    <td>Ralston's method is a 2nd order method similar to RK2 with a minimum local error bound</td>
+  </tr>
+  <tr>
+    <td>PECE</td>
+    <td>Predict-Evaluate-Correct-Evaluate or predictor corrector method it is an iterative method calculate the next step correcting iteratively the previous estimation. Requires <code>k</code> iterations where <code>k</code> is the order of the method a user defined parameter.</td>
+  </tr>
+  <tr>
+    <td>Direction</td>
+    <td><code>[double]</code></td>
+    <td>Defines the direction of tracing.  Negative values indicate backward tracing and positive values (including 0) indicate forward particle tracking</td>
+  </tr>
+  <tr>
+    <td>StepSize</td>
+    <td><code>[double]</code></td>
+    <td>The length of the step size. In case of RK45 this is only the initial step</td>
+  </tr>
+  <tr>
+    <td>StepSizeTime</td>
+    <td><code>[double]</code></td>
+    <td>The length of the step size in time units</td>
+  </tr>
+  <tr>
+    <td>nSteps</td>
+    <td><code>[integer]</code></td>
+    <td>The number of steps to take within the area of influence of the closest point</td>
+  </tr>
+  <tr>
+    <td>nStepsTime</td>
+    <td><code>[integer]</code></td>
+    <td>The number of steps to divide the time steps. This is meaningful in transient state velocity fields</td>
+  </tr>
+  <tr>
+    <td>minExitStepSize</td>
+    <td><code>[double]</code></td>
+    <td>When the particles are about to exit the domain it's a good practice to reduce the step. This is particularly important for the RK45 where the step can get quite large. This set the maximum step size when the particle is about to leave the domain.</td>
+  </tr>
+</table>
 
 See also the [Step Control](https://github.com/giorgk/ichnos/wiki/Step-control) section for additional discussion regarding the step size configuration.
 
