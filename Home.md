@@ -54,19 +54,39 @@ Lines that start with `#` are ignored and can be used for comments.
     <td>Description</td>
   </tr>
   <tr>
-    <td rowspan="3">Three</td>
-    <td>Values</td>
-    <td>Description</td>
+    <td colspan="2">XYZType</td>
+    <td>Defines the type of the structure that supports the velocity. Typically, the velocity is defined on points or elements or faces etc. At this point there are 2 types avaliable:</td>
+  </tr>
+  <tr>
+    <td rowspan="2"></td>
+    <td>CLOUD</td>
+    <td>This represents a cloud of points where the velocity is defined, without any further information about how the points are connected.</td>
   </tr>
    <tr>
-    <td rowspan="3">Three</td>
-    <td>Values</td>
-    <td>Description</td>
+    <td>MESH2D</td>
+    <td>This corresponds to velocities calculated from numerical simulations that use an extruded mesh in the <code>z</code> direction</td>
+  </tr>
+  <tr>
+    <td colspan="2">Type</td>
+    <td>Defines the velocity type. It must be a keyword from the following:</td>
   </tr>
    <tr>
-    <td rowspan="3">Three</td>
-    <td>Values</td>
-    <td>Description</td>
+    <td rowspan="3"></td>
+    <td>DETRM</td>
+    <td>This for steady and transient state deterministic velocity fields</td>
+  </tr>
+  <tr>
+    <td>STOCH</td>
+    <td>This is a used for stochastic velocity types (Experimental)</td>
+  </tr>
+  <tr>
+    <td>RWPT</td>
+    <td>This is used for Random walk (under development)</td>
+  </tr>
+  <tr>
+    <td>ConfigFile</td>
+    <td>[string]</td>
+    <td>This is velocity configuration file. Similarly to the main configuration file it is recommended to use the extension *.ini.</td>
   </tr>
 </table>
 
