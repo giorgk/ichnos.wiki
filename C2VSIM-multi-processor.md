@@ -292,7 +292,7 @@ Particle tracking completed. You can now gather the streamlines by running:
 ./ichnos -c c2vsim_CLOUD_SSM_config.ini -g -n 4 -i 4
 Ichnos Finished at Fri Oct 28 15:50:20 2022
 ```
-In this example we set the option `ParticlesInParallel = 500` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 500 particles. 482 particles terminated their paths within the locally owned velocity field. 18 of them continued their paths in an adjacent processor where the particle tracking terminated for the 17 and 1 particle required one mode exchange. Once the tracking was completed for the first 500 particles their trajectories were printed into files and the code continued to trace the next 500 particles.   
+In this example we set the option `ParticlesInParallel = 500` under the section [InputOutput](https://github.com/giorgk/ichnos/wiki#section-inputoutput). Therefore, Ichnos started simulating the first 500 particles. 482 particles terminated their paths within the locally owned velocity field. 18 of them continued their paths in an adjacent processor where the particle tracking terminated for the 17 and 1 particle required one more exchange. Once the tracking was completed for the first 500 particles their trajectories were printed into files and the code continued to trace the next 500 particles.   
 We can see that during the second group of 500 streamlines there was one that exchanged processors 9 time. This is common when the streamlines are traced between the borders of the subomains.
 
 
