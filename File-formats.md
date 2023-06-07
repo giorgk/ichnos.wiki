@@ -25,7 +25,7 @@ This pattern is repeated for all the polygons that the outline consist of.
 **It is highly recommended to keep the outline as simple as possible**.      
 
 ## Top and Bottom
-The top and bottom function can be a cloud of points or a mesh. It is possible to define top and bottom as separate functions or as one function
+The top and bottom function can be a constant scalar, a cloud of points, or a mesh. It is possible to define top and bottom as separate functions or as one function. The latter will be faster since the location interpolation is executed once for each point.
 
 If top and bottom are separate functions then two files are needed with the following format
 ```
@@ -35,27 +35,26 @@ X1 Y1 V1
 X2 Y2 V2
 .  .  .
 .  .  .
-[id11 id12 id13
-id21 id22 id23
-.  .  .
-.  .  .
-]
+id11 id12 id13 id14
+id21 id22 id23 id24
+.  .  .  .
+.  .  .  .
+
 ```
 where </br>
-`TYPE` is either CLOUD or MESH2D </br>
-If the type is CLOUD the next line is `Radius Power` which correspond to the radius and power of the IDW interpolation. </br>
-For type MESH2D the next line is `Npoints Nelem Radius` where `Npoints` and `Nelem` is the number of nodes and elements of the mesh and Radius is a search distance.</br>
-`X` and `Y` are the coordinates of the points and `V` is the elevation value.
-If top and bottom is defined on the same file then only one file is needed and the coordinates should include an extra column with the bottom
+`TYPE` : is either CLOUD or MESH2D </br>
+The next line is either [`Radius Power`] or [`Npoints Nelem Radius`]</br>
+`Radius Power` : corresponds to CLOUD interpolation and defines the radius and power of the IDW interpolation. </br>
+`Npoints Nelem Radius` : correspond to MESH2D interpolation and specify the number of nodes and elements of the mesh. `Radius` in this case is a search distance. The search distance must be set so that at least one element barycenter can be found from any point in the domain.</br>
+`X Y V`: the coordinates of the points and the elevation value. </br>
+If top and bottom is defined on the same file then the bottom file can be omitted. In that case, this file section should include an extra column for the bottom.
 ```
 X1 Y1 T1 B1
 X2 Y2 T2 B2
 .  .  .  .
 .  .  .  .
 ```
-where T is the top and B the bottom elevation defined on point (X,Y). In that case Bottom options should be omitted.
-The second option is more efficient.</br>
-When the type is MESH2D after the coordinates the mesh element ids should be listed. 
+When the type is MESH2D after the coordinates the mesh element ids should be listed. The elements indices are based on 1. The elements must be either quadrilaterals or triangles. When the elements are triangles the last index must be set as 0.
 
 ## ProcessorPolys and ExpandedPolys
 The format for both files is the same
