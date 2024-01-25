@@ -219,8 +219,8 @@ The section should look like the following:
 [AdaptStep]
 MaxStepSize = 15
 MinStepSize = 0.1
-increasRatechange = 1.5
-limitUpperDecreaseStep = 0.15
+IncreaseRateChange = 1.5
+LimitUpperDecreaseStep = 0.15
 Tolerance = 0.1
 ```
 
@@ -311,13 +311,13 @@ The velocity configuration file depends on the type of the velocity.
 Similar to the main configuration file this file is split into sections
 
 ## Section Velocity
-The first 3 options of the following table define the name of the file that the velocity is printed.</br>
+The first 3 options of the table below define the name of the file that the velocity is printed.</br>
 Depending on the type of velocity field the naming convention and the format of the files are different.
 
 ### Steady state
 - ASCII & HDF format
 
-For steady state the velocity files contains the XYZ coordinates, additional point information and the velocity. The filename should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file for the steady state is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
+For steady state the velocity files may contain the XYZ coordinates, additional point information and the 3 components of the velocity. The filename should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file for the steady state is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
 
 ### Transient state
 - ASCII format
@@ -347,7 +347,7 @@ In HDF5 format all the data are printed into one file under different dataset na
   <tr>
     <td>Suffix</td>
     <td><code>[string]</code></td>
-    <td>This is the extension of the file. It can be anything such as .txt, .dat, .vel, .ich etc. For HDF5 the suffix should always be <code>.h5`</code> (lower case)</td>
+    <td>This is the extension of the file. It can be anything such as .txt, .dat, .vel, .ich etc. For HDF5 the suffix should always be <code>.h5</code> (lower case)</td>
   </tr>
   <tr>
     <td colspan="2">Type</td>
@@ -366,11 +366,11 @@ In HDF5 format all the data are printed into one file under different dataset na
     <td>RWPT</td>
     <td>This is used for Random walk (under development)</td>
   </tr>
-  <tr>
+  <!-- <tr>
     <td>Trans</td>
     <td><code>[boolean]</code></td>
     <td>Indicates whether the velocity field is transient or steady state</td>
-  </tr>
+  </tr> -->
   <tr>
     <td>TimeStepFile</td>
     <td><code>[string]</code></td>
@@ -392,7 +392,7 @@ In HDF5 format all the data are printed into one file under different dataset na
   <tr>
     <td>RepeatTime</td>
     <td><code>[double]</code></td>
-    <td>This is a double number that corresponds to the units of the time step file. In transient velocity fields the simulation range is limited. In C2VSim for example is around 40 years. Given that the groundwater velocities are rather slow, 40 years are almost never enough for the particles to exit the domain. This parameter controls what happen after the particle has exceeded the last time step. The last time step in backward tracing is the first step. Setting this parameter to zero will continue tracing the particles using constant velocity equal to the last step. Any other number will force tracing to loop `N` times. For example if the time units are days, setting this parameter to 365 the tracing will continue by repeating the last year of the velocity field</td>
+    <td>This is a double number that corresponds to the units of the time step file. In transient velocity fields the simulation range is limited. In C2VSim for example is around 40 years. Given that the groundwater velocities are rather slow, 40 years are almost never enough for the particles to exit the domain. This parameter controls what happen after the particle has exceeded the last time step. The last time step in backward tracing is the first step. Setting this parameter to zero will continue tracing the particles using constant velocity equal to the last step. Any other number will force tracing to loop <code>N</code> times. For example if the time units are days, setting this parameter to 365 the tracing will continue by repeating the last year of the velocity field</td>
   </tr>
   <tr>
     <td>Multiplier</td>
@@ -407,15 +407,11 @@ The section should look like the following:
 Prefix = path\to\Vel_05_15_new_
 LeadingZeros = 4
 Suffix = .ich
-Type = TRANS
+Type = DETRM
 TimeStepFile = c2vsim_STEP_monthly.ich
 TimeInterp = NEAREST
 RepeatTime = 365
 Multiplier = 1
-Scale = 1
-Power = 3
-InitDiameter = 3000
-InitRatio = 70
 ```
 
 ## Section Cloud
@@ -475,6 +471,7 @@ The parameters of MESH2D section are the following:
 |NodeFile|`[string]`|The name of the file that contains the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#nodes-file)|
 |Meshfile|`[string]`|The name of the file that contains the indices of the mesh elements and the processor they belong to. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file)|
 |ElevationFile|`[string]`|The name of the file that contains the layer elevations at the nodes of the previous file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file)|
+|Nlayers| `[integer]` | The number of layers |
 |FaceIdFile|`[string]`|The name of the file with the face ids. This is used only for the `FACE` type interpolation|
 |INTERP|`[ELEMENT]` or `[NODE]` or `[FACE]`|This is the type of interpolation|
 
