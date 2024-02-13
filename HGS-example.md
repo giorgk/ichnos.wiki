@@ -4,13 +4,15 @@ We should note that HGS is capable to simulate integrated surface - groundwater 
 
 The example of this tutorial is described in detailed by [Yu et al., 2016](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016WR018814).
 
+*Many thanks to Prof. Yu who provided the output simulation files*
+
 ## Domain
 The domain of this example is rectangular as shown in the following figure
 
 <img src="img/hgs_domain.png" alt="HGS domain" width="300"/>
 
 ### Outline
-The tecplot formatted output of the HGS simulation provides information about the mesh and the domain. However, in this example the domain is rectangular with dimensions 1x1 km so we can create the required file as follows
+The tecplot formatted output of the HGS simulation provides information about the mesh and the domain. However, in this example the domain is rectangular with dimensions 1x1 km so we can create the required file in a simple way
 ```
 fid = fopen('hgs_test_domain.ich','w');
 fprintf(fid,'%d %d\n', [4 1]);
@@ -39,7 +41,7 @@ fclose(fid);
 ## Velocity
 The HGS is a full 3D finite element model and in this particular example the velocity is defined at the center of the elements. Therefore, we can use the MESH2D support structure, which is used to trace particles in meshes that are extruded into multiple layers in the one direction.
 
-The output of the HGS was a tecplot file with all the info (nodes, meshes velocities and more) embedded into a single file. To the best of my knowledge I have not found any matlab package to process a tecplot output. So here we read the required data in a kind of manual manner as follows.
+The output of the HGS for this example is a tecplot file with all the info (nodes, meshes velocities and more) written into a single file. To the best of my knowledge I have not found any matlab package to process a tecplot output. So here we read the required data in a kind of manual manner.
 ### Reading HGS output
 First we bring the entire file into matlab and break it into lines
 ```
@@ -121,11 +123,6 @@ fclose(fid);
 
 ## Configurtion files
 Examples of the [main](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/hgs_example01/hgs_test_config.ini) and [velocity](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/hgs_example01/hgs_test_vfconf.ini) configuration files are provided in the links.
-
-
-
-
-
 
 
 
