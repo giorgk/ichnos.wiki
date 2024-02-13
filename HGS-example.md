@@ -120,7 +120,7 @@ fclose(fid);
 ```
 
 ## Configurtion files
-Examples of the main and velocity configuration files are provided in the links
+Examples of the [main](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/hgs_example01/hgs_test_config.ini) and [velocity](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/hgs_example01/hgs_test_vfconf.ini) configuration files are provided in the links.
 
 
 
