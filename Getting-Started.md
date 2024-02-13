@@ -39,7 +39,7 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 - :construction: [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO)
 
 ### Examples based on Hydrogeosphere/Tecplot
-- [Based on a Hydrogeosphere Simulation]()
+- [Based on a Hydrogeosphere Simulation](https://github.com/giorgk/ichnos/wiki/HGS-example)
 - [C2VSim Tecplot output]()
 
 
