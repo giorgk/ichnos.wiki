@@ -138,13 +138,13 @@ Besides the total number of particles released, these two parameters define the 
 
 
 # Velocity
-The format of the velocity files depends on the support structure whether the velocity is steady state or transient and the file type e.g. ASCII or HDF5.
+The format of the velocity files depends on the support structure and whether the velocity is steady state or transient and the file type e.g. ASCII or HDF5.
 
 ## CLOUD
 This is used when the velocity of the medium is defined on a cloud of points. 
 
 ### Steady state
-In Steady state we can print the velocities all in one file. 
+In Steady state we print the point coordinates and the velocities all in one file. 
 - ASCII format
 
 ```
@@ -199,7 +199,7 @@ where `V11` is the velocity component of the point at the first row of XYZ file 
 
 In HDF5 format all the data are written in one file that follow the naming style of the [steady state](https://github.com/giorgk/ichnos/wiki#steady-state).
 
-In transient state however there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the number of time steps. The type of the data should be float.  
+In transient state instead of a single `VXYZ` dataset there are 3 datasets with the following names `VX VY VZ`. Each dataset consist of a matrix `np x nt` where `np` is the number of points with known velocity and `nt` is the number of time steps. The type of the data should be float.  
 
 ### GRAPH
 It is possible to supply a graph file so that the IDW interpolation does not use the interpolated points based on the distance. The Graph file shows how the cloud points are connected. Then the algorithm will search for the closest point and use only the connected nodes during the interpolation.
@@ -217,11 +217,11 @@ where
 
 While it may seem redundant to print the coordinates in both files the velocity and the graph. However, this is because it is possible that each row of the graph file it may not necessarily represent a point but an element. In that case the coordinates correspond to the barycenter of the element and each element may contain more than one velocity points. e.g for higher than linear order elements.
 
-The `C1 C2 ...` ids point to the rows of this file, while the `V1 V2 ...` point to the ids of the velocity file.
+The `C1 C2 ...` ids point to the rows of this graph file, while the `V1 V2 ...` point to the ids of the velocity file ie. `VXYZ` or `VX`,`VY`,`VZ`.
 
 
 ## MESH2D 
-In the case of MESH2D support structure type there are 3 files that have to be prepared
+In the case of MESH2D support structure type there are 3 files that have to be prepared which define the mesh. Those files provide information about the mesh nodes, the mesh elements and the mesh layer elevation.  
 ### Node file
 ```
 X Y
@@ -239,10 +239,42 @@ where `EL#` is the elevation of the nodes. The file should contain `Nlayers+1` c
 ID1 ID2 ID3 ID4 PROC
 ```
 where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0).  
-`PROC` is the processor id that owns the element. For single processes use `0`.
+`PROC` is the processor id that owns the element. For single processor use `0`.
 
-### Face id file
-The face id file contains the indices that indicate from which line to read the velocity and the direction.
+### Velocity on MESH2D
+The velocity on MESH2D uses the same format as in the CLOUD case. However we do not need to print any XYZ information.
+#### Stead State
+For steady state the velocity format is 
+```
+VX VY VZ 
+```
+
+#### Transient state
+In transient state the velocity is printed into 3 files where each file contains the X, Y and Z component of velocity using the format:
+```
+V11 V12 V13 ...
+V21 V22 V23 ...
+```
+
+* ASCII 
+For steady state the velocity name should follow the naming convention `prefix_#####.ext` while for transient state the component velocities are printed int o3 files as  `prefix_VX_#####.ext`, `prefix_VY_#####.ext`, `prefix_VZ_#####.ext`
+* HDF
+ For HDF the velocity is printed into one file with the name convention `prefix_#####.h5` using the `VXYZ` dataset for steady state or `VX`, `VY`, `VZ`.
+
+ ### Velocity information on MESH2D
+ Under MESH2D support structure ichnos provides three interpolation options. Depending the interpolation option the information printed into the files is used differently and therefore should be printed accordingly
+
+ * **ELEMENT** </br>
+ For element interpolation (the `INTERP` value of the MESH2D section is set to `ELEMENT`) the rows of the velocity file correspond to the rows of the Mesh file.
+ * **NODE** </br>
+ For node interpolation (the `INTERP` value of the MESH2D section is set to `NODE`) the rows of the velocity file correspond to the rows of the Node file.
+ * **FACE** </br>
+ For face interpolation (the `INTERP` value of the MESH2D section is set to `FACE`) the rows of the velocity file correspond to the rows of the Face file which is described below.
+
+
+
+### Face file
+The face file is needed only when the `INTERP` value of the MESH2D section is set to `FACE`. This file contains the indices that indicate from which line to read the velocity and the direction.
 
 Consider the following example.
 
@@ -261,6 +293,26 @@ Based on this numbering:
  `-4 2 3 -1`
  
  The sign of the id is negative when the direction of flow is towards the element e.g. V1 and V4 otherwise is positive. If V3 has negative value which means that the flow is towards the element then we can still use the id 3 with positive sign as long as the velocity file prints the velocity with the negative sign.
+
+ ### Multilayer velocity
+In multi layer simulations the velocity is printed sequentially as follows:
+```
+V11_l1 V12_l1 V13_l1 ...
+V21_l1 V22_l1 V23_l1 ...
+.
+.
+.
+Vn1_l1 Vn2_l1 Vn3_l1 ...
+V11_l2 V12_l2 V13_l2 ...
+V21_l2 V22_l2 V23_l2 ...
+.
+.
+.
+Vn1_l2 Vn2_l2 Vn3_l2 ...
+```
+where `n` is the number of velocity elements/nodes/faces per layer. Note that for `ELEMENT` and `FACE` interpolation the number of layers is equal to the velocity layers. However for `NODE` interpolation there is an extra layer of velocity nodes.
+
+The velocity is always written from the top to bottom.
 
 
 ## Time step file
