@@ -374,13 +374,13 @@ This is a list of reasons to terminate the tracing
 * **EXIT_SIDE**: The particle exits from the lateral boundaries of the domain
 * **INIT_OUT**: The initial particle position was outside the domain
 * **STUCK**: The particle stuck in the flow field
-* **NO_EXIT**: That's weird, isn't it?
+* **NO_EXIT**: That's weird, isn't it? (luckily we haven't encountered that yet)
 * **MAX_INNER_ITER**: The number of steps in the streamline exceed the limit
 * **FIRST_POINT_GHOST**: The initial particle position was inside the domain but not inside this processor
-* **FAR_AWAY**: For some reason the particle was found during the particle tracking far away the domain.
+* **FAR_AWAY**: For some reason the particle was found during the particle tracking far away the domain. (This is a good indication of a bug or something weird in the input files. Maybe there is a mismatch in the coordination system?)
 * **MAX_AGE**: The particle stopped because the age reached  the age limit
 * **ATTRACT**: The particle was captured by an attractor feature
-* **NO_REASON**: The particle stopped just because it could.
+* **NO_REASON**: The particle stopped just because it could (we also have never encountered this).
 
 
   
