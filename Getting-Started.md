@@ -1,7 +1,7 @@
 # Getting started with Ichnos
-The following is a list of guides on how to prepare the input files run the simulations and read the results.
+The following is a list of guides on how to prepare the input files, run the simulations and read the results.
 
-In the following examples we use matlab for processing the files. These guides assume familiarity with matlab. In some cases we take advantage of the powerful ways that data can be organized in structures. The matlab code is given without explanation on the matlab commands.
+In the following examples we use matlab for the file preparation. These guides assume familiarity with matlab. In some cases we take advantage of the powerful ways that data can be organized in structures. The matlab code is given without explanation on the matlab commands.
 
 There are two support main structures for the velocity data.
 The __CLOUD__ structure and the __MESH2D__ structure. The __CLOUD__ structure assumes that the velocity data points is a cloud of points. The __MESH2D__ structure assumes that the velocity points are defined on a finite element mesh or grid structure. 
@@ -41,6 +41,8 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 ### Examples based on Hydrogeosphere/Tecplot
 - [Based on a Hydrogeosphere Simulation](https://github.com/giorgk/ichnos/wiki/HGS-example)
 - [C2VSim Tecplot output]()
+
+### Examples based on CVHM2 (Modflow)
 
 
 
