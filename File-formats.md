@@ -382,5 +382,10 @@ This is a list of reasons to terminate the tracing
 * **ATTRACT**: The particle was captured by an attractor feature
 * **NO_REASON**: The particle stopped just because it could (we also have never encountered this).
 
-
+Test expansible lists
+<details>
+  <summary>One more quick hack? 🎭</summary>
   
+  → Easy  
+  → And simple
+</details>
