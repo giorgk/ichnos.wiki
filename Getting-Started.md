@@ -43,6 +43,7 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 - [C2VSim Tecplot output]()
 
 ### Examples based on CVHM2 (Modflow)
+- [Element interpolation](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc)
 
 
 
