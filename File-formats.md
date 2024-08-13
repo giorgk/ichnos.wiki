@@ -42,10 +42,13 @@ id21 id22 id23 id24
 
 ```
 where </br>
-`TYPE` : is either CLOUD or MESH2D </br>
-The next line is either [`Radius Power`] or [`Npoints Nelem Radius`]</br>
-`Radius Power` : corresponds to CLOUD interpolation and defines the radius and power of the IDW interpolation. </br>
-`Npoints Nelem Radius` : correspond to MESH2D interpolation and specify the number of nodes and elements of the mesh. `Radius` in this case is a search distance. The search distance must be set so that at least one element barycenter can be found from any point in the domain.</br>
+`TYPE` : is either CLOUD, MESH2D or GRID</br>
+Depending on the `TYPE` the next line should be one of the following options
+* `CLOUD`: [`Radius Power`] that set the radius and power of the IDW interpolation.
+* `MESH2D`: [`Npoints Nelem Radius`] that set the number of nodes and elements of the mesh. `Radius` in this case is a search distance. The search distance must be set so that at least one element barycenter can be found from any point in the domain
+* `GRID`: [`TopGridFilename BottomGridFilename`]. The format of the grid files follows the [gridinterp](https://github.com/giorgk/gridInterp) specifications which are listed [here](https://codedocs.xyz/giorgk/gridInterp/classGRID__INTERP_1_1interp.html#a4a7cebf37aa1418a8523db7a2207cd67).
+
+For `CLOUD` or `MESH2D` the next lines list the coordinates and the values.</br>
 `X Y V`: the coordinates of the points and the elevation value. </br>
 If top and bottom is defined on the same file then the bottom file can be omitted. In that case, this file section should include an extra column for the bottom.
 ```
@@ -54,7 +57,13 @@ X2 Y2 T2 B2
 .  .  .  .
 .  .  .  .
 ```
-When the type is MESH2D after the coordinates the mesh element ids should be listed. The elements indices are based on 1. The elements must be either quadrilaterals or triangles. When the elements are triangles the last index must be set as 0.
+For the `MESH2D` case only after the coordinate and elevations the element ids should be listed. The elements indices are based on 1. The elements must be either quadrilaterals or triangles. When the elements are triangles the last index must be set as 0.
+```
+id11 id12 id13 id14
+id21 id22 id23 0
+.  .  .  .
+.  .  .  .
+```
 
 ## ProcessorPolys and ExpandedPolys
 The format for both files is the same
