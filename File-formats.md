@@ -42,11 +42,11 @@ id21 id22 id23 id24
 
 ```
 where </br>
-`TYPE` : is either CLOUD, MESH2D or GRID</br>
+`TYPE` : is either CLOUD, MESH2D or GRID (NOT IMPLEMENTED YET)</br>
 Depending on the `TYPE` the next line should be one of the following options
 * `CLOUD`: [`Radius Power`] that set the radius and power of the IDW interpolation.
 * `MESH2D`: [`Npoints Nelem Radius`] that set the number of nodes and elements of the mesh. `Radius` in this case is a search distance. The search distance must be set so that at least one element barycenter can be found from any point in the domain
-* `GRID`: [`TopGridFilename BottomGridFilename`]. The format of the grid files follows the [gridinterp](https://github.com/giorgk/gridInterp) specifications which are listed [here](https://codedocs.xyz/giorgk/gridInterp/classGRID__INTERP_1_1interp.html#a4a7cebf37aa1418a8523db7a2207cd67).
+* :warning: NOT IMPLEMENTED YET. `GRID`: [`TopGridFilename BottomGridFilename`]. The format of the grid files follows the [gridinterp](https://github.com/giorgk/gridInterp) specifications which are listed [here](https://codedocs.xyz/giorgk/gridInterp/classGRID__INTERP_1_1interp.html#a4a7cebf37aa1418a8523db7a2207cd67).
 
 For `CLOUD` or `MESH2D` the next lines list the coordinates and the values.</br>
 `X Y V`: the coordinates of the points and the elevation value. </br>
