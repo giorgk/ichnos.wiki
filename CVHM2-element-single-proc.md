@@ -1,13 +1,13 @@
 # CVHM2
 ## Model description
-The [Central Valley Hydrologic Model 2 (CVHM2)](https://www.sciencebase.gov/catalog/item/62bf279cd34e82c548ced8d7) is an update to CVHM which is a modflow based integrated surface - groundwater model that simulates groundwater flow, conjuctive uses etc.
+The [Central Valley Hydrologic Model 2 (CVHM2)](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) is an update to CVHM which is a modflow based integrated surface - groundwater model that simulates groundwater flow, conjuctive uses etc.
 
 Here we use the flow output information to built a particle tracking simulation using Ichnos.
 
 ## Domain outline
-For the domain outline we read the discretization shapefile which can be downloaded from the [CVHM2 repository](https://www.sciencebase.gov/catalog/item/62bf279cd34e82c548ced8d7). In a GIS software we keep only the active cells and join them to form an outline which un matlab we can read it as follows:
+For the domain outline we read the discretization shapefile (CVHM2_DIS.shp) which can be downloaded from the [CVHM2 repository](https://www.sciencebase.gov/catalog/item/61fc8531d34e622189cc07f0). In a GIS software we convert the projection system to EPSG:3310, keep only the active cells and join them to form an outline which we can read it as follows:
 ```
-cvhm_outline = shaperead('path/to/cvhm_outline.shp');
+cvhm_outline = shaperead('path/to/cvhm_outline_3310.shp');
 ```
 We split the shapefile into polygons and print them to a file
 ```
@@ -64,40 +64,35 @@ plot(msh_nd(:,1),msh_nd(:,2),'.')
 <img src="img/CVHM2_msh_nd.png" alt="Streamlines around well" width="200"/>
 
 ## Top and Bottom
-The elevation data in CVHM2 are defined in the DIS file. The DIS file does not contain projection information therefore we will use the provided DIS shapefile which also contain all the information. The following snippet extracts cell centroids the elevations and the active layer flag
+The elevation data in CVHM2 are defined in the DIS file. The DIS file does not contain projection information therefore we will use the provided DIS shapefile which also contain the elevation information as well as the top and bottom active layer in each cell. The following snippet extracts cell centroids the elevations and the active layer flag
 ```
+top_lay_act = [dis_shp.up_act]';
+bot_lay_act = [dis_shp.low_act]';
 Lay_XY = zeros(length(dis_shp),2);
 for ii = 1:length(dis_shp)
     Lay_XY(ii,1) = mean(dis_shp(ii).X(1:4));
     Lay_XY(ii,2) = mean(dis_shp(ii).Y(1:4));
 end
 Lay_elev = zeros(length(dis_shp),14);
-Lay_active = zeros(length(dis_shp),14);
 for ii = 1:13
     Lay_elev(:,ii) = [dis_shp.(['lay' num2str(ii) 't_m'])]';
-    Lay_active(:,ii) = [dis_shp.(['lay' num2str(ii) 't_m'])]';
 end
 Lay_elev(:,14) = [dis_shp.lay13b_m]';
 ```
-For the top and bottom elevation we will use the `MESH2D` option. We generated previously the mesh nodes and mesh elements. Here we will append the top and bottom elevation. </br>
-The elevation is defined on the grid cell centers but for Ichnos we need this information interpolated to mesh nodes. In the following loop we calculate the grid barycenters and append the top and bottom elevation
+Next we will gather the top and bottom elevation into a separate matrix from the appropriate layer. The first line identifies the cells that have valid layer information, which are all the active layers, and the next two lines extract the top abd bottom layer values.
 ```
-ELEV = zeros(length(dis_shp),4);
-for ii = 1:length(dis_shp)
-    ELEV(ii,1) = mean(dis_shp(ii).X(1:4));
-    ELEV(ii,2) = mean(dis_shp(ii).Y(1:4));
-    ELEV(ii,3) = top_elev(dis_shp(ii).ROW, dis_shp(ii).COLUMN_);
-    ELEV(ii,4) = bot_elev(dis_shp(ii).ROW, dis_shp(ii).COLUMN_);
-end
+id_lay = find(top_lay_act ~=0 & bot_lay_act ~= 0);
+top_lay_elev = Lay_elev(sub2ind(size(Lay_elev), id_lay, top_lay_act(id_lay)));
+bot_lay_elev = Lay_elev(sub2ind(size(Lay_elev), id_lay, bot_lay_act(id_lay)));
 ```
-Now we can build interpolants and interpolate the elevation to mesh nodes
+Then we can create interpolants and interpolate the cell center elevations to the mesh nodes.
 ```
-Ftop = scatteredInterpolant(ELEV(:,1),ELEV(:,2),ELEV(:,3),'linear','nearest');
-Fbot = scatteredInterpolant(ELEV(:,1),ELEV(:,2),ELEV(:,4),'linear','nearest');
+Ftop = scatteredInterpolant(Lay_XY(id_lay,1),Lay_XY(id_lay,2),top_lay_elev,'linear','nearest');
+Fbot = scatteredInterpolant(Lay_XY(id_lay,1),Lay_XY(id_lay,2),bot_lay_elev,'linear','nearest');
 msh_top = Ftop(msh_nd(:,1),msh_nd(:,2));
 msh_bot = Fbot(msh_nd(:,1),msh_nd(:,2));
 ```
-Finally we print the elevation into one file since the top and bottom are sharing the same nodes
+For the top and bottom elevation we will use the `MESH2D` option. We generated previously the mesh nodes and mesh elements. Here we append the top and bottom elevation and print into one file as the top and bottom are sharing the same nodes.
 ```
 fid = fopen('cvhm2_top_bot.ich','w');
 fprintf(fid,'MESH2D\n');
@@ -127,19 +122,12 @@ fclose(fid);
 ```
 
 ### Elevation file
-While in modflow files the elevation is defined in the DIS file, the discretization shapefile that we have used previously  already contain the layer elevation at the cell centers. In a similar way we can interpolate that to the mesh nodes
-```
-Lay_elev = zeros(length(dis_shp),14);
-for ii = 1:13
-    Lay_elev(:,ii) = [dis_shp.(['lay' num2str(ii) 't_m'])]';
-end
-Lay_elev(:,14) = [dis_shp.lay13b_m]';
-```
-Interpolate the elevation to the mesh nodes
+While in modflow files the elevation is defined in the DIS file, the discretization shapefile that we have used previously already contains the layer elevation at the cell centers. In a similar way we can interpolate to the mesh nodes
+
 ```
 msh_elev = zeros(size(msh_nd,1),14);
 for ii = 1:size(Lay_elev,2)
-    Felev = scatteredInterpolant(ELEV(:,1),ELEV(:,2), Lay_elev(:,ii),'linear','nearest');
+    Felev = scatteredInterpolant(Lay_XY(:,1),Lay_XY(:,2), Lay_elev(:,ii),'linear','nearest');
     msh_elev(:,ii) = Felev(msh_nd(:,1),msh_nd(:,2));
 end
 ```
@@ -159,6 +147,74 @@ fclose(fid);
 ### Velocity
 Next we will print the velocity. In Modflow the velocity is printed as the volumetric flow that cross the grid cells. However to keep this document short we will convert the volumetric flows to velocity by dividing with the cross area and assign the velocity to the center of the cell grid so that we can use the ELEMENT interpolation.
 
-The Modflow velocity is printed into the binary Cell by Cell output file. For CVHM2 the *.cbc is about 10 GB and can be generated after the model is run. To bring the cbc data into Matlab we have prepared a script that reads the entire CBC and then we saved each component of the CBC flow into a separate *.mat file so that we can easily bring the data into matlab   
+The Modflow velocity is printed into the binary Cell by Cell output file. For CVHM2 the *.cbc is about 10 GB and can be generated after the model is run or it can be downloaded from the [CVHM repository](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) (**Output.zip**). To bring the cbc data into Matlab we have prepared a script that reads the entire CBC and then we saved each component of the CBC flow into a separate *.mat file so that we can easily bring the data into matlab. </br> The following code reads the entire cbc and saves the FLOW velocity terms (**Note that the first line is going to take a few hours**)
+```
+CBC = readCVHMcbc('path\to\cbcf.out');
+% Save each flow term
+for ii = 1:length(CBC)
+    FLOWRIGHTFACE{ii,1} = CBC{ii,1}{3,2};
+end
+save('path\to\FLOWRIGHTFACE.mat','FLOWRIGHTFACE','-v7.3')
+
+for ii = 1:length(CBC)
+    FLOWFRONTFACE{ii,1} = CBC{ii,1}{4,2};
+end
+save('path\to\FLOWFRONTFACE.mat','FLOWFRONTFACE','-v7.3')
+
+for ii = 1:length(CBC)
+    FLOWLOWERFACE{ii,1} = CBC{ii,1}{5,2};
+end
+save('path\to\FLOWLOWERFACE.mat','FLOWLOWERFACE','-v7.3')
+```
+Once we have those mat files we can retrieve the velocity information very quickly as:
+```
+load('path\to\FLOWFRONTFACE.mat')
+load('path\to\FLOWRIGHTFACE.mat')
+load('path\to\FLOWLOWERFACE.mat')
+```
+First let's reshape the velocity data so that the rows correspond to grid cells and the columns to time steps
+```
+for j = 1:13
+    QX{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
+    QY{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
+    QZ{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
+end
+
+for ii = 1:length(FLOWRIGHTFACE)
+    for j = 1:13
+        tmpx = FLOWRIGHTFACE{ii,1}(:,:,j);
+        QX{j,1}(:,ii) = tmpx(RC_ind);
+        tmpy = FLOWFRONTFACE{ii,1}(:,:,j);
+        QY{j,1}(:,ii) = tmpy(RC_ind);
+        tmpz = FLOWFRONTFACE{ii,1}(:,:,j);
+        QZ{j,1}(:,ii) = tmpz(RC_ind);
+    end
+end
+```
+For each layer we have to calculate the thickness
+```
+layThick = zeros(length(RC_ind),13);
+for ii = 1:13
+    if ii == 13
+        layThick(:,ii) = [dis_shp_act.lay13t_m]' - [dis_shp_act.lay13b_m]';
+    else
+        layThick(:,ii) = [dis_shp_act.(['lay' num2str(ii) 't_m'])]' - [dis_shp_act.(['lay' num2str(ii+1) 't_m'])]';
+    end
+end
+```
+
+Now we can calculate the velocity
+```
+for ii = 1:13
+    VX{ii,1} = QX{ii,1}./(layThick(:,ii)*1609.34);
+    VY{ii,1} = QY{ii,1}./(layThick(:,ii)*1609.34);
+    VZ{ii,1} = QZ{ii,1}./(1609.34*1609.34);
+end
+
+```
+Before we print the velocity into a file we have to rotate the horizontal component of velocity
+
+
+
 
 
