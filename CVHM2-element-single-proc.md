@@ -1,6 +1,6 @@
 # CVHM2
 ## Model description
-The [Central Valley Hydrologic Model 2 (CVHM2)](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) is an update to CVHM which is a modflow based integrated surface - groundwater model that simulates groundwater flow, conjuctive uses etc.
+The [Central Valley Hydrologic Model 2 (CVHM2)](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) is an update to CVHM which is a modflow based integrated surface - groundwater model that simulates groundwater flow, stream aquifer interaction, conjuctive water use and more etc.
 
 Here we use the flow output information to built a particle tracking simulation using Ichnos.
 
@@ -20,7 +20,7 @@ end
 fclose(fid);
 ```
 ## Convert Grid to Mesh
-The CVHM2 is defined on a grid that is rotated about 30 degrees. Therefore we have to convert the grid into a mesh equivalent. The DIS modflow file does not containt projection system so we downloaded the [DIS shapefile](https://www.sciencebase.gov/catalog/item/61fc8531d34e622189cc07f0) which we converted into the EPSG:3310. The following code reads the converted shapefile and keeps only the active cells
+The CVHM2 is defined on a grid that is rotated about 30 degrees. Therefore we have to convert the grid into an equivalent mesh. The discretization gis layer [DIS shapefile](https://www.sciencebase.gov/catalog/item/61fc8531d34e622189cc07f0) is in a different projection system than 3310 therefore we first converted it to the EPSG:3310. The following code reads the converted shapefile and keeps only the active cells
 ```
 dis_shp = shaperead('D:/BoxFolder/Box/CVHMII/gis_data/CVHM2_DIS_3310.shp');
 idx = find([dis_shp.active]' == 1);
@@ -57,14 +57,14 @@ for ii = 1:length(dis_shp_act)
     msh_el = [msh_el;el];
 end
 ```
-In Matlab its not easy to plot a quadrilateral mesh but we can plot the nodes only.
+In Matlab its not easy to plot a quadrilateral mesh but we can plot the mesh nodes only.
 ```
 plot(msh_nd(:,1),msh_nd(:,2),'.')
 ```
 <img src="img/CVHM2_msh_nd.png" alt="Streamlines around well" width="200"/>
 
 ## Top and Bottom
-The elevation data in CVHM2 are defined in the DIS file. The DIS file does not contain projection information therefore we will use the provided DIS shapefile which also contain the elevation information as well as the top and bottom active layer in each cell. The following snippet extracts cell centroids the elevations and the active layer flag
+Typicaly the elevation data in CVHM2 are defined in the DIS file. The DIS file does not contain projection information therefore we will use the provided DIS shapefile which also contain the elevation information as well as the top and bottom active layer in each cell. The following snippet extracts cell centroids the elevations and the active layer flag
 ```
 top_lay_act = [dis_shp.up_act]';
 bot_lay_act = [dis_shp.low_act]';
@@ -79,7 +79,7 @@ for ii = 1:13
 end
 Lay_elev(:,14) = [dis_shp.lay13b_m]';
 ```
-Next we will gather the top and bottom elevation into a separate matrix from the appropriate layer. The first line identifies the cells that have valid layer information, which are all the active layers, and the next two lines extract the top abd bottom layer values.
+Next we will gather the top and bottom elevation into a separate matrix from the appropriate layer. The first line identifies the cells that have valid layer information, which are all the active layers, and the next two lines extract the top and bottom layer values.
 ```
 id_lay = find(top_lay_act ~=0 & bot_lay_act ~= 0);
 top_lay_elev = Lay_elev(sub2ind(size(Lay_elev), id_lay, top_lay_act(id_lay)));
@@ -174,6 +174,7 @@ load('path\to\FLOWLOWERFACE.mat')
 ```
 First let's reshape the velocity data so that the rows correspond to grid cells and the columns to time steps
 ```
+% Initialize the variables
 for j = 1:13
     QX{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
     QY{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
@@ -191,7 +192,8 @@ for ii = 1:length(FLOWRIGHTFACE)
     end
 end
 ```
-For each layer we have to calculate the thickness
+The units of `QX QY QZ` are `m^3/day`.</br> 
+To convert them to `m/day` we calculate the thickness of each layer.
 ```
 layThick = zeros(length(RC_ind),13);
 for ii = 1:13
@@ -203,7 +205,7 @@ for ii = 1:13
 end
 ```
 
-Now we can calculate the velocity
+Now we can calculate the velocity by dividing with the face area. The For the `VX, VY` the area is 1 mile times the thickness and for the vertical velocity the face area is 1 square mile 
 ```
 for ii = 1:13
     VX{ii,1} = QX{ii,1}./(layThick(:,ii)*1609.34);
@@ -212,7 +214,135 @@ for ii = 1:13
 end
 
 ```
-Before we print the velocity into a file we have to rotate the horizontal component of velocity
+The velocities that we just computed have direction perpendicular to cell face. However the cells are rotated with respect the horizontal axis.</br> 
+
+<img src="img/RotateCellVelocity.png" alt="Rotate velocity sketch" width="400"/>
+
+The `VX VY` components of velocity results in the velocity vector `Vxy` (orange). With Ichnos we have to calculate the components ``` Vx` and VY` ``` (green)
+
+First we calculate the grid rotation. The first two lines below identify the left and right lower cells of the Modflow grid.
+Then we create a vector `v1` from the second node of the left lower cell to the first node of the right lower cell and calculate the anlge between this vector and the horizontal axis `v2`. The calculate rotation is about `30.0652`. 
+```
+id1 = find([dis_shp.ROW]' == 441 & [dis_shp.COLUMN_]' == 1);
+id2 = find([dis_shp.ROW]' == 441 & [dis_shp.COLUMN_]' == 98);
+v1 = [dis_shp(id2,1).X(1) - dis_shp(id1,1).X(2) dis_shp(id2,1).Y(1) - dis_shp(id1,1).Y(2)];
+v2 = [100000 0];
+rot = acosd(sum(v1.*v2)/(sqrt(sum(v1.^2))*sqrt(sum(v2.^2))));
+```
+Now that we know the rotation angle we can calculate the unit vectors of the rotated grid projected on the cartesian axis. `bx by` are the cartesian unit vectors and `bxrot byrot` are the unit vectors of the rotated system
+```
+bx = [1 0];
+by = [0 1];
+bxrot(1) = bx(1)*cosd(rot) - bx(2)*sind(rot);
+bxrot(2) = bx(1)*sind(rot) + bx(2)*cosd(rot);
+
+byrot(1) = by(1)*cosd(rot) - by(2)*sind(rot);
+byrot(2) = by(1)*sind(rot) + by(2)*cosd(rot);
+```
+We can plot those vectors:
+```
+figure()
+clf
+plot([0 bx(1)], [0 bx(2)],'b')
+hold on
+plot([0 bxrot(1)], [0 bxrot(2)],'r')
+
+plot([0 by(1)], [0 by(2)],'b')
+plot([0 byrot(1)], [0 byrot(2)],'r')
+axis equal
+grid on
+```
+<img src="img/axis_rotation.png" alt="Rotate velocity sketch" width="400"/>
+
+To understand the calculations needed for the rotation we will pick the velocity of one cell e.g. 10000 and layer 9
+```
+id = 10000;
+lid = 9;
+vx = VX{lid,1}(id,1)
+vy = VY{lid,1}(id,1)
+vz = VZ{lid,1}(id,1)
+```
+
+The values `vx=-0.0252, vy=-0.0104, vz=-3.758e-4` show the magnitude of the velocity along the rotated grid.</br>
+To plot them we need to express them using the unit rotated vectors where `vx_m vy_m` are the velocity vectors with magnitude and direction defined on the rotated gridded system and `a` is the resultant vector.
+```
+vx_m = bxrot*vx;
+vy_m = byrot*vy;
+a = vx_m + vy_m;
+```
+Last we project the resultant vector `a` onto the unit cartesian vectors to calculate the `x,y` vecolity components to pass to ichnos
+```
+a1 = bx*dot(a,bx)/dot(bx,bx);
+a2 = by*dot(a,by)/dot(by,by);
+```
+Let's plot the above vectors:
+```
+figure()
+clf
+plot([0 vx_m(1)], [0 vx_m(2)],'r')
+hold on
+plot([0 vy_m(1)], [0 vy_m(2)],'r')
+plot([0 a(1)], [0 a(2)],'--r')
+plot([0 a1(1)],[0 a1(2)],'g')
+plot([0 a2(1)],[0 a2(2)],'g')
+grid on
+axis equal
+```
+
+<img src="img/vel_rotation_calc.png" alt="Rotate velocity sketch" width="400"/>
+
+The red lines correspond to the Modflow velocities defined as perpendicular to the cell faces. </br>
+The green vectors are defined so that their resultant velocity vector has same direction and magnitute as the original Modflow velocity.
+
+Next we are going to repeat the above calculations in vectorized manner for all cells.
+```
+clear VXproj VYproj VZproj
+for ii = 1:13
+    vx_m1 = bxrot(1)*VX{ii,1};
+    vx_m2 = bxrot(2)*VX{ii,1};
+    vy_m1 = byrot(1)*VY{ii,1};
+    vy_m2 = byrot(2)*VY{ii,1};
+
+    VXproj{ii,1} = vx_m1 + vy_m1;
+    VYproj{ii,1} = vx_m2 + vy_m2;
+    VZproj{ii,1} = -VZ{ii,1};
+end
+```
+For the vertical velocity we reverse the direction because in Modflow positive is the flow between a layer and the layer below
+
+For this demonstration we will average the velocities of the last decade and print them as steady state. 
+```
+VAVxyz = [];
+for ii = 1:13
+    VAVxyz = [VAVxyz; ...
+              [mean(VXproj{ii,1}(:,end-119:end),2) ...
+               mean(VYproj{ii,1}(:,end-119:end),2) ...
+               mean(VZproj{ii,1}(:,end-119:end),2)]];
+end
+```
+* Print steady state as ASCII
+```
+fid = fopen('path\to\cvhm2_velSS_000.vel','w');
+fprintf(fid,'%.5e %.5e %.5e\n',VAVxyz');
+fclose(fid);
+```
+* Print steady state as HDF5
+```
+fname = fullfile('G:\UCDAVIS\IchnosPaper\CVHM2\cvhm2_velSS_000.h5');
+h5create(fname,'/VXYZ',[size(VAVxyz,1) 3], 'Datatype','single');
+h5write(fname, '/VXYZ', VAVxyz);
+```
+
+The transient state velocity is very similar but each component is printed into a different file or dataset
+```
+
+```
+
+
+
+
+
+
 
 
 
