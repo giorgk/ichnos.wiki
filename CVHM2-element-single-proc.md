@@ -103,7 +103,7 @@ fclose(fid);
 ```
 The radius parameter was set 2500 because we know that all elements are rectangles with 1 mile side. Therefore within a 2.5km radius from any point within the domain there will always be at least one element within the search distance. 
 
-## Velocity
+## Velocity Data
 In this example will use the MESH2D support structure with ELEMENT interpolation. To this end we need to prepare three files that define the mesh.
 ### Node file
 We will use the same mesh as in the top and bottom elevations
@@ -145,9 +145,9 @@ fclose(fid);
 ```
 
 ### Velocity
-Next we will print the velocity. In Modflow the velocity is printed as the volumetric flow that cross the grid cells. However to keep this document short we will convert the volumetric flows to velocity by dividing with the cross area and assign the velocity to the center of the cell grid so that we can use the ELEMENT interpolation.
+Next we will print the velocity. In Modflow the velocity is printed as the volumetric flow that cross the grid cells. However to keep this document short we will convert the volumetric flows to velocity by dividing with the cross area and assign the velocity to the center of the cell grid and we will use the ELEMENT interpolation.
 
-The Modflow velocity is printed into the binary Cell by Cell output file. For CVHM2 the *.cbc is about 10 GB and can be generated after the model is run or it can be downloaded from the [CVHM repository](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) (**Output.zip**). To bring the cbc data into Matlab we have prepared a script that reads the entire CBC and then we saved each component of the CBC flow into a separate *.mat file so that we can easily bring the data into matlab. </br> The following code reads the entire cbc and saves the FLOW velocity terms (**Note that the first line is going to take a few hours**)
+The Modflow velocity is printed into the binary Cell by Cell output file. For CVHM2 the *.cbc is about 10 GB and can be generated after the model is run or it can be downloaded from the [CVHM repository](https://www.sciencebase.gov/catalog/item/65bd367fd34e18c6baf32758) (**Output.zip**). To bring the cbc data into Matlab we have prepared a script that reads the entire CBC and then we saved each component of the CBC flow into a separate *.mat file so that we can easily bring the data into matlab. </br> The following code reads the entire cbc and saves the FLOW velocity terms (**Note that the first line is going to take a few hours for the CVHM2**)
 ```
 CBC = readCVHMcbc('path\to\cbcf.out');
 % Save each flow term
@@ -174,6 +174,9 @@ load('path\to\FLOWLOWERFACE.mat')
 ```
 First let's reshape the velocity data so that the rows correspond to grid cells and the columns to time steps
 ```
+% extract auxiliary variables
+RC_act = [[dis_shp_act.ROW]' [dis_shp_act.COLUMN_]'];
+RC_ind = sub2ind([441 98], [dis_shp_act.ROW]', [dis_shp_act.COLUMN_]');
 % Initialize the variables
 for j = 1:13
     QX{j,1} = zeros(size(RC_act,1),length(FLOWRIGHTFACE));
@@ -218,10 +221,10 @@ The velocities that we just computed have direction perpendicular to cell face. 
 
 <img src="img/RotateCellVelocity.png" alt="Rotate velocity sketch" width="400"/>
 
-The `VX VY` components of velocity results in the velocity vector `Vxy` (orange). With Ichnos we have to calculate the components ``` Vx` and VY` ``` (green)
+The `VX VY` (black) components of velocity results in the velocity vector `Vxy` (orange). With Ichnos we have to calculate the components ``` Vx` and VY` ``` (green)
 
 First we calculate the grid rotation. The first two lines below identify the left and right lower cells of the Modflow grid.
-Then we create a vector `v1` from the second node of the left lower cell to the first node of the right lower cell and calculate the anlge between this vector and the horizontal axis `v2`. The calculate rotation is about `30.0652`. 
+Then we create a vector `v1` from the second node of the left lower cell to the first node of the right lower cell and calculate the anlge between this vector and the horizontal axis `v2`. The calculated rotation is about `30.0652`. 
 ```
 id1 = find([dis_shp.ROW]' == 441 & [dis_shp.COLUMN_]' == 1);
 id2 = find([dis_shp.ROW]' == 441 & [dis_shp.COLUMN_]' == 98);
@@ -263,7 +266,7 @@ vy = VY{lid,1}(id,1)
 vz = VZ{lid,1}(id,1)
 ```
 
-The values `vx=-0.0252, vy=-0.0104, vz=-3.758e-4` show the magnitude of the velocity along the rotated grid.</br>
+The values `vx=-0.0252, vy=-0.0104, vz=-3.758e-4` show the magnitude of the velocity aligned with the rotated grid.</br>
 To plot them we need to express them using the unit rotated vectors where `vx_m vy_m` are the velocity vectors with magnitude and direction defined on the rotated gridded system and `a` is the resultant vector.
 ```
 vx_m = bxrot*vx;
@@ -333,10 +336,153 @@ h5create(fname,'/VXYZ',[size(VAVxyz,1) 3], 'Datatype','single');
 h5write(fname, '/VXYZ', VAVxyz);
 ```
 
-The transient state velocity is very similar but each component is printed into a different file or dataset
+For completness we provide the code snippets to prepare and print the transient state velocity which is very similar with the difference being that each component is printed into a different file or dataset.
+```
+VXtrs = [];
+VYtrs = [];
+VZtrs = [];
+for ii = 1:13
+    VXtrs = [VXtrs;VXproj{ii,1}];
+    VYtrs = [VYtrs;VXproj{ii,1}];
+    VZtrs = [VZtrs;VXproj{ii,1}];
+end
+```
+* Print transient state ASCII
+```
+fid = fopen('G:\UCDAVIS\IchnosPaper\CVHM2\cvhm2_velTR_VX_000.vel','w');
+fprintf(fid,[repmat('%.5e ',1,701) '%.5e\n'], VXtrs');
+fclose(fid);
+
+fid = fopen('G:\UCDAVIS\IchnosPaper\CVHM2\cvhm2_velTR_VY_000.vel','w');
+fprintf(fid,[repmat('%.5e ',1,701) '%.5e\n'], VYtrs');
+fclose(fid);
+
+fid = fopen('G:\UCDAVIS\IchnosPaper\CVHM2\cvhm2_velTR_VZ_000.vel','w');
+fprintf(fid,[repmat('%.5e ',1,701) '%.5e\n'], VZtrs');
+fclose(fid);
+```
+* Print transient state HDF5
+```
+fnameTR = fullfile('G:\UCDAVIS\IchnosPaper\CVHM2\cvhm2_velTR_000.h5');
+h5create(fnameTR,'/VX',[size(VXtrs,1) size(VXtrs,2)], 'Datatype','single');
+h5write(fnameTR, '/VX', VXtrs);
+h5create(fnameTR,'/VY',[size(VYtrs,1) size(VYtrs,2)], 'Datatype','single');
+h5write(fnameTR, '/VY', VYtrs);
+h5create(fnameTR,'/VZ',[size(VZtrs,1) size(VZtrs,2)], 'Datatype','single');
+h5write(fnameTR, '/VZ', VZtrs);
 ```
 
+## Main configuration options
+In the following we list the main configuration options
+### [Velocity](https://github.com/giorgk/ichnos/wiki#section-velocity)
+
 ```
+[Velocity]
+XYZType = MESH2D
+Type = DETRM
+ConfigFile = path\to\velocityConfig.ini
+```
+
+### [Domain](https://github.com/giorgk/ichnos/wiki#section-domain)
+
+```
+[Domain]
+Outline = path\to\cvhm2_domain.ich
+TopFile = path\to\cvhm2_top_bot.ich
+BottomFile = 
+ProcessorPolys =
+```
+### [Step Configuration](https://github.com/giorgk/ichnos/wiki#section-stepconfig)
+```
+[StepConfig]
+Method = RK4
+Direction = 1
+StepSize = 50
+StepSizeTime = 100000
+nSteps = 5
+nStepsTime = 0
+minExitStepSize = 1
+```
+
+### [Stopping Criteria](https://github.com/giorgk/ichnos/wiki#section-stoppingcriteria)
+```
+MaxIterationsPerStreamline = 3000
+MaxProcessorExchanges = 50
+AgeLimit = 100
+Stuckiter = 10
+AttractFile = 
+AttractRadius = 30
+```
+### [Input Output](https://github.com/giorgk/ichnos/wiki#section-inputoutput)
+```
+[InputOutput]
+PartilceFile = path\to\cvhm2_particles.ich
+WellFile = 
+OutputFile = path\to\out_prefix_
+PrintH5 = 0
+PrintASCII = 1
+ParticlesInParallel = 5000
+GatherOneFile = 0
+```
+
+### [Other](https://github.com/giorgk/ichnos/wiki#section-other)
+```
+[Other]
+Nrealizations = 1
+nThreads = 1
+RunAsThread = 0
+Version = 0.5.06
+OutFreq = 1
+```
+Make sure that the version number is the same as the output of the `ichnos.exe -v`
+
+## Velocity configuration options
+Here we list the relevant options for hte steady state simulation
+### [Velocity](https://github.com/giorgk/ichnos/wiki#section-velocity-1)
+```
+[Velocity]
+Prefix = path\to\cvhm2_velSS_
+LeadingZeros = 3
+Suffix = .vel
+Type = DETRM
+```
+
+### [MESH2D](https://github.com/giorgk/ichnos/wiki#section-mesh2d)
+```
+[MESH2D]
+NodeFile = path\to\cvhm2_nodes.ich
+Meshfile = path\to\cvhm2_elements.ich
+ElevationFile = path\to\cvhm2_elevations.ich
+FaceIdFile = 
+Nlayers = 13
+INTERP = ELEMENT
+```
+### [Porosity](https://github.com/giorgk/ichnos/wiki#section-porosity)
+```
+[Porosity]
+Value = 0.1
+```
+
+## Run Simulation
+### Generate particles
+To run particle tracking we need initial positions for particles. Here we will generate 1000 particles scattered randomly in Central Valley while their starting point will be 5 m below the top boundary.
+```
+cv_pp = polyshape(cvhm_outline.X, cvhm_outline.Y);
+cv_pp_buff = cv_pp.polybuffer(-5000);
+particles = zeros(1000,3);
+for ii = 1:size(particles,1)
+    while 1
+        xrnd = cvhm_outline.BoundingBox(1,1) + (cvhm_outline.BoundingBox(2,1)-cvhm_outline.BoundingBox(1,1))*rand;
+        yrnd = cvhm_outline.BoundingBox(1,2) + (cvhm_outline.BoundingBox(2,2)-cvhm_outline.BoundingBox(1,2))*rand;
+        if cv_pp_buff.isinterior(xrnd,yrnd)
+            particles(ii,1:2) = [xrnd yrnd];
+            break;
+        end
+    end
+end
+```
+Print the particle file
+
 
 
 
