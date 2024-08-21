@@ -57,7 +57,11 @@ X2 Y2 T2 B2
 .  .  .  .
 .  .  .  .
 ```
-For the `MESH2D` case only after the coordinate and elevations the element ids should be listed. The elements indices are based on 1. The elements must be either quadrilaterals or triangles. When the elements are triangles the last index must be set as 0.
+For the `MESH2D` case only, after the coordinate and elevations the element ids should be listed. The elements indices are based on 1. The elements must be either quadrilaterals or triangles. When the elements are triangles the last index must be set as 0.
+
+**The elements must be listed in counter clockwise orientation**
+
+
 ```
 id11 id12 id13 id14
 id21 id22 id23 0
@@ -247,7 +251,7 @@ where `EL#` is the elevation of the nodes. The file should contain `Nlayers+1` c
 ```
 ID1 ID2 ID3 ID4 PROC
 ```
-where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0).  
+where `ID#` are the indices of the mesh. The indices should be based on 1 (not 0). </br>**The elements must be listed in counter clockwise orientation** </br>
 `PROC` is the processor id that owns the element. For single processor use `0`.
 
 ### Velocity on MESH2D

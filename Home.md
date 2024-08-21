@@ -469,7 +469,7 @@ The parameters of MESH2D section are the following:
 |Options | Values| Description|
 |--------|----|-----|
 |NodeFile|`[string]`|The name of the file that contains the node coordinates. The coordinates must use the same coordinate system as the rest of the file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#nodes-file)|
-|Meshfile|`[string]`|The name of the file that contains the indices of the mesh elements and the processor they belong to. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file)|
+|MeshFile|`[string]`|The name of the file that contains the indices of the mesh elements and the processor they belong to. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file)|
 |ElevationFile|`[string]`|The name of the file that contains the layer elevations at the nodes of the previous file. The format is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file)|
 |Nlayers| `[integer]` | The number of layers |
 |FaceIdFile|`[string]`|The name of the file with the face ids. This is used only for the `FACE` type interpolation|
@@ -478,7 +478,7 @@ The parameters of MESH2D section are the following:
 ```
 [MESH2D]
 NodeFile = c2vsim_Nodes.ich
-Meshfile = c2vsim_MSH.ich
+MeshFile = c2vsim_MSH.ich
 ElevationFile = c2vsim_ELEV.ich
 FaceIdFile = 
 Nlayers = 4

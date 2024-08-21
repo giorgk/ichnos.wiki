@@ -15,7 +15,7 @@ We split the shapefile into polygons and print them to a file
 fid = fopen('cvhm2_domain.ich','w');
 for ii = 1:length(Xs)
     fprintf(fid, '%d %d\n',[length(Xs{ii,1}) ispolycw(Xs{ii,1},Ys{ii,1})]);
-    fprintf(fid, '%.3f %.3f\n', [Xs{ii,1};Ys{ii,1}]'); 
+    fprintf(fid, '%.3f %.3f\n', [Xs{ii,1}' Ys{ii,1}']'); 
 end
 fclose(fid);
 ```
@@ -62,6 +62,15 @@ In Matlab its not easy to plot a quadrilateral mesh but we can plot the mesh nod
 plot(msh_nd(:,1),msh_nd(:,2),'.')
 ```
 <img src="img/CVHM2_msh_nd.png" alt="Streamlines around well" width="200"/>
+
+The mesh elements must be oriented in a counter clockwise manner. The following code checks the orientation of the elements and reverse the indices order if needed.
+```
+for ii = 1:size(msh_el,1)
+    if ispolycw(msh_nd(msh_el(ii,:),1),msh_nd(msh_el(ii,:),2))
+        msh_el(ii,:) = msh_el(ii,[1 4 3 2]);
+    end
+end
+```
 
 ## Top and Bottom
 Typicaly the elevation data in CVHM2 are defined in the DIS file. The DIS file does not contain projection information therefore we will use the provided DIS shapefile which also contain the elevation information as well as the top and bottom active layer in each cell. The following snippet extracts cell centroids the elevations and the active layer flag
@@ -480,8 +489,37 @@ for ii = 1:size(particles,1)
         end
     end
 end
+particles(:,3) = Ftop(particles(:,1), particles(:,2))-5;
 ```
 Print the particle file
+```
+fid = fopen('cvhm2_particles.ich','w');
+fprintf(fid, '%d %d %.3f %.3f %.3f 0\n',[ones(1000,1) [1:1000]' particles]');
+fclose(fid);
+```
+### Run the simulation
+To run the simulation make sure that all input files are in the same directory or the correct locations are specified. Note that you can use relative locations with respect the directory that is returned after running `pwd` on powershell or terminal.</br>
+The simulation can be run as
+```shell
+> path\to\ichnos.exe -c cvhm2_MESH2D_ELEM_SS_config.ini
+```
+
+### Post process
+The output file can be ASCII or HDF5. Within Matlab both can be read with the following command
+```
+S = readICHNOStraj('path\to\cvhm2_MESH2D_SS_ELEM_iter_0000.traj');
+```
+To visualize the streamlines we can do the following
+```figure()
+clf
+plot(cv_pp)
+hold on
+for ii = 1:1000
+    plot(S(ii,1).p(:,1), S(ii,1).p(:,2),'b')
+end
+axis equal off
+```
+<img src="img/CVHM2_streamlines.png" alt="CVHM2 streamlines example" width="400"/>
 
 
 

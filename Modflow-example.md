@@ -1,41 +1,103 @@
-Here we will show how to post-process the Modflow output and prepare it for Ichnos.
+# Hypothetical Modflow example
+The hypothetical example is described in great detail in the [paper](link/to/SoftwareX)
 
-### Set up the input file path
-```
-input_files_path = fullfile('input_files05');
-```
-
-# Domain
-## Outline
+## Domain
+### Outline
 The domain in this example is a rectangular box with dimensions 12 x 6 km.
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
-fid = fopen(fullfile(input_files_path, 'mp_test_outline.ich'), 'w');
+fid = fopen('mp_test_outline.ich', 'w');
 fprintf(fid, '%d %d\n', [size(domain_poly,1) 1]);
 fprintf(fid, '%.1f %.1f\n', domain_poly');
 fclose(fid);
 ```
-## Top
+### Top
 The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes and provide information on the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside.
 ```
 a = (10-6)/12000; % slope
 b = 6; % intercept
 ftop = @(x) a.*x+b;
 d = [-1 -1;12001 -1;12001 6001; -1 6001];
-fid = fopen(fullfile(input_files_path, 'mp_test_top.ich'), 'w');
+fid = fopen('mp_test_top.ich', 'w');
 fprintf(fid, 'MESH2D\n');
 fprintf(fid, '%d %d %.2f\n', [4 1 12000]);
 fprintf(fid, '%.1f %.1f %.7f\n', [d ftop(d(:,1))]');
 fprintf(fid, '%d %d %d %d\n', [1 2 3 4]);
 fclose(fid);
 ```
-## Bottom elevation
+### Bottom elevation
 The bottom elevation is constant therefore we can simply pass the numeric value instead of a file
 ```
 BottomFile = -300
 ```
-# Velocity field
-The Modflow simulation was prepared with [ModelMuse](https://www.usgs.gov/software/modelmuse-graphical-user-interface-groundwater-models#:~:text=ModelMuse%20is%20a%20graphical%20user,the%20non%2DUSGS%20model%20MT3DMS.). To extract the flow field we used the `Export Data as CSV` option as shown in the figure:
+## Velocity field
+In this example we will use the `FACE` interpolation option of Ichnos which requires to define a 2D mesh.
+
+### Mesh2D development
+In real application the mesh maybe provided as shapefile as in [CVHM2](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc) application. Here because the mesh is very simple we will create it via code.</br>
+The mesh requires three files: i) [node file](https://github.com/giorgk/ichnos/wiki/File-formats#node-file), ii) [mesh file](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file) and iii) [elevation file](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file). 
+#### Node file
+
+```
+[NDX, NDY] = meshgrid(0:100:12000,0:100:6000);
+NDY = flipud(NDY);
+[IX, IY] = meshgrid(1:121,1:61);
+linind = sub2ind(size(IX),IY,IX);
+idx = reshape(linind,121*61,1);
+ND = [NDX(idx) NDY(idx)];
+```
+
+Print the file
+
+```
+fid = fopen('mp_test_Node.ich','w');
+fprintf(fid,'%.2f %.2f\n', ND');
+fclose(fid);
+```
+#### Mesh file
+
+```
+msh = nan(7200,4);
+cnt = 1;
+for ii = 1:size(linind,1)-1
+    for jj = 1:size(linind,2)-1
+        msh(cnt,:) = [linind(ii,jj) linind(ii+1,jj) linind(ii+1,jj+1) linind(ii,jj+1)];
+        cnt = cnt + 1;
+    end
+end
+```
+Print the mesh file. Note that the mesh file expects the indices to start at 1 not 0. The fifth column is the processor id. The mesh indices must be in counter clockwise order. The above loop the elements are prepared so that they are all counter clockwise.
+
+```
+fid = fopen('mp_test_Mesh.ich','w');
+fprintf(fid,'%d %d %d %d %d\n', [msh zeros(size(msh,1),1)]');
+fclose(fid);
+```
+<img src="img/HypotheticalModflowMesh.png" alt="Hypothetical Modflow Mesh" width="500"/>
+
+#### Elevation file
+Assign elevation to the nodes
+```
+top_elev = ftop(ND(:,1));
+bot_elev = -300*ones(size(ND,1),1);
+Elev = nan(size(ND,1), 21);
+t = linspace(0,1,21);
+for ii = 1:length(t)
+    Elev(:,ii) = top_elev.*(1-t(ii)) + bot_elev.*t(ii);
+end
+```
+Print the elevation file
+```
+fid = fopen(fullfile(input_dir,'mp_test_Elev.ich'),'w');
+fprintf(fid,['%.2f' repmat(' %.2f',1,size(Elev,2) - 1) '\n'], Elev');
+fclose(fid);
+```
+
+### Velocity
+
+The Modflow simulation generated a cell by cell file which contains the flow information that we will use it to derive the groundwater velocity. The *.cbc file can be downloaded from [here](). To read it within matlab we use the [readCVHMcbc.m](https://gist.github.com/giorgk/4e847248948b82687d280aba05288080) which is provided as gist.
+
+To read the cell by cell file
 
 <img src="img/MUseexport.png" alt="Export Menu" width="300"/>
 
@@ -162,6 +224,16 @@ fid = fopen(fullfile(input_dir,'mp_test_Mesh.ich'),'w');
 fprintf(fid,'%d %d %d %d %d\n', [msh zeros(size(msh,1),1)]');
 fclose(fid);
 ```
+We can plot the mesh to verify that everything works as expected
+```
+figure()
+clf
+hold on
+for ii = 1:100
+    plot(ND(msh(ii,:),1), ND(msh(ii,:),2),'b')
+end
+```
+
 ### Elevation file
 Assign elevation to the nodes
 ```
