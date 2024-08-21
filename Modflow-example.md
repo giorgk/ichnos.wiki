@@ -1,9 +1,10 @@
 # Hypothetical Modflow example
-The hypothetical example is described in great detail in the [paper](link/to/SoftwareX)
+The hypothetical example is described in great detail in the [paper]()
 
 ## Domain
 ### Outline
 The domain in this example is a rectangular box with dimensions 12 x 6 km.
+<img src="img/ModflowDomain.png" alt="Hypothetical Modflow domain" width="400"/>
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
 fid = fopen('mp_test_outline.ich', 'w');
@@ -95,11 +96,36 @@ fclose(fid);
 
 ### Velocity
 
-The Modflow simulation generated a cell by cell file which contains the flow information that we will use it to derive the groundwater velocity. The *.cbc file can be downloaded from [here](). To read it within matlab we use the [readCVHMcbc.m](https://gist.github.com/giorgk/4e847248948b82687d280aba05288080) which is provided as gist.
+The Modflow simulation generated a cell by cell file which contains the flow information that we will use it to derive the groundwater velocity. The *.cbc file can be downloaded from [this link](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/mp_test02/mp_test02.cbc). To read it within matlab we use the [readCVHMcbc.m](https://gist.github.com/giorgk/4e847248948b82687d280aba05288080) which is provided as gist.
 
 To read the cell by cell file
+```
+cbc = readCVHMcbc('mp_test02.cbc');
+```
+The output of this file at the time of writing is the following. Despite the warning the script has read correctly the flow information
+```
+Reading CONSTANT HEAD for Period 1
+Reading FLOW RIGHT FACE for Period 1
+Reading FLOW FRONT FACE for Period 1
+Reading FLOW LOWER FACE for Period 1
+Reading WELLS for Period 1
+Warning: ITYPE == 5 and NVAL > 1 not implemented yet 
+> In readCVHMcbc (line 43) 
+Reading RECHARGE for Period 1
+Reading  for Period 
+```
 
-<img src="img/MUseexport.png" alt="Export Menu" width="300"/>
+According to Modflow Flow definition :
+- *FLOW RIGHT FACE*: flow between the cells [J, I, K] and [J+1, I, K]
+- *FLOW FRONT FACE*: flow between the cells [J, I, K] and [J, I+1, K]
+- *FLOW LOWER FACE*: flow between the cells [J, I, K] and [J, I, K+1]
+
+To assign the horizontal face velocities we will use the following guide
+
+<img src="img/ModflowFaceExplanation.png" alt="Export Menu" width="400"/>
+The CONSTANT HEAD flow contains the flow from the left and right boundary conditions, the FLOW FACES the flow between the cells and the top and bottom are all zero flow.
+
+
 
 Then we can import the data in Matlab as a table and calculate the height e.g. Dz of the cells
 ```
