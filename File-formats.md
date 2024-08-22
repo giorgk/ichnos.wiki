@@ -323,7 +323,8 @@ V2_1_2 V2_2_2 V2_3_2 ...
 .
 Vk_1_2 Vn_2_2 Vn_3_2 ...
 ```
-where `Vn_t_m` is the velocity of the `n^th` element/node/face, of the `t^th` timestep and `m^th` layer starting from the top to bottom. For `ELEMENT` and `FACE` interpolation the number of layers is equal to the velocity layers. For `NODE` interpolation there is an extra layer of velocity nodes.
+where `Vn_t_m` is the velocity of the `n^th` element/node/face, of the `t^th` timestep and `m^th` layer starting from the top to bottom. For `ELEMENT` and `FACE` interpolation the number of layers is equal to the velocity layers. For `NODE` interpolation there is an extra layer of velocity nodes. </br> 
+For the `FACE` interpolation first the horizontal face velocities from layer 1 to n are printed followed by the vertical velocities from layers 1 to (n+1) ([see example](https://github.com/giorgk/ichnos/wiki/Modflow-example)).
 
 
 

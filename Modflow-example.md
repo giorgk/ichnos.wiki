@@ -12,6 +12,7 @@ fprintf(fid, '%d %d\n', [size(domain_poly,1) 1]);
 fprintf(fid, '%.1f %.1f\n', domain_poly');
 fclose(fid);
 ```
+
 ### Top
 The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes and provide information on the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside.
 ```
@@ -26,6 +27,7 @@ fprintf(fid, '%.1f %.1f %.7f\n', [d ftop(d(:,1))]');
 fprintf(fid, '%d %d %d %d\n', [1 2 3 4]);
 fclose(fid);
 ```
+
 ### Bottom elevation
 The bottom elevation is constant therefore we can simply pass the numeric value instead of a file
 ```
@@ -120,11 +122,287 @@ According to Modflow Flow definition :
 - *FLOW FRONT FACE*: flow between the cells [J, I, K] and [J, I+1, K]
 - *FLOW LOWER FACE*: flow between the cells [J, I, K] and [J, I, K+1]
 
-To assign the horizontal face velocities we will use the following guide
+To assign the horizontal face velocities in our hypothetical example we will use the following guide
 
 <img src="img/ModflowFaceExplanation.png" alt="Export Menu" width="400"/>
-The CONSTANT HEAD flow contains the flow from the left and right boundary conditions, the FLOW FACES the flow between the cells and the top and bottom are all zero flow.
 
+The CONSTANT HEAD flow contains the flow from the west and east boundary conditions, the FLOW FACES give the flow between the cells while the north and south boundary flows are all set to zero. The LOWER flow contains the flow between the layers while for the top we will use the groundwater recharge.
+
+The next loop identifies the unique faces in the grid and makes a list of the flows.
+First initialize a few variables
+```
+bcx = (ND(msh(:,1),1) + ND(msh(:,2),1) + ND(msh(:,3),1) + ND(msh(:,4),1))/4;
+bcy = (ND(msh(:,1),2) + ND(msh(:,2),2) + ND(msh(:,3),2) + ND(msh(:,4),2))/4;
+clear FACEFLOWS
+face_node_ids = zeros(15000,2);
+face_vel_values = zeros(15000,20);
+face_vert_vel_values = zeros(7200,21);
+face_vel_ids = zeros(size(msh,1),4);
+cnt_fc = 0;
+```
+`bcx bcy` holds the barycenters of the mesh elements. `face_node_ids` holds the node ids of the unique faces. `face_vel_values` will be populated with the horizontal flow values and `face_vert_vel_values` with the vertical flow values. The columns correspond to layers. Last the `face_vel_ids` will containts the face ids as descibed in the [documentation](https://github.com/giorgk/ichnos/wiki/File-formats#face-file). These contain the row where the face values are in the `face_vel_values` variable.
+
+The next following loop is quite lengthy and we break it into sections to discuss the logic. We provide the same code [here]() without the comments
+
+First we will loop through the rows and columns and store into `FACEFLOWS` all the flows associated with the `row,col` cell. Note that when col is 1 or 120 we store the constant head flows too.
+```
+for row = 1:60
+    for col = 1:120
+        tmp_face_values = zeros(4,20);
+        if col == 1 || col == 120
+            idx = find(cbc{1,1}{1,2}(:,2) == row & cbc{1,1}{1,2}(:,3) == col);
+            FACEFLOWS(row,col).CNSTHD = cbc{1,1}{1,2}(idx,4);
+        end
+        FACEFLOWS(row,col).FRONT = reshape(cbc{1,1}{3,2}(row,col,:),20,1);
+        FACEFLOWS(row,col).RIGHT = reshape(cbc{1,1}{2,2}(row,col,:),20,1);
+        FACEFLOWS(row,col).VERT = [cbc{1,1}{6,2}(row,col); reshape(cbc{1,1}{4,2}(row,col,:),20,1)];
+```
+Next we populate the temporary variable `tmp_face_values` with the face flows of the `row,col` cell. The variable has 4 rows one for each element side. When we built the mesh ([see above](https://github.com/giorgk/ichnos/wiki/Modflow-example#mesh2d-development)) the 1st, 2nd, 3rd and 4th face correspond to the west, south, east, north face of the cell. Accordingly each row of the `tmp_face_values` corresponds to the 1st, 2nd, 3rd and 4th face.
+
+```
+        if col == 1
+            tmp_face_values(1,:) = FACEFLOWS(row,col).CNSTHD';
+        else
+            tmp_face_values(1,:) = FACEFLOWS(row,col-1).RIGHT';
+        end
+        if row == 60
+            tmp_face_values(2,:) = zeros(1,20);
+        else
+            tmp_face_values(2,:) = FACEFLOWS(row,col).FRONT';
+        end
+        if col == 120
+            tmp_face_values(3,:) = FACEFLOWS(row,col).CNSTHD';
+        else
+            tmp_face_values(3,:) = FACEFLOWS(row,col).RIGHT';
+        end
+        if row == 1
+            tmp_face_values(4,:) = zeros(1,20);
+        else
+            tmp_face_values(4,:) = FACEFLOWS(row-1,col).FRONT';
+        end
+```
+The following part of the loop identifies the row index `dd` of the `msh` that corresponds to the `row, col` cell. We do this by calculating the distance of the barycenter `xx,yy` of the `row,col` cell with the barycenters `bcx,bcy` of the `msh`. The distance should be almost zero and it should always find an element. Once we know the mesh index we populate the vertical flows.  
+```
+        xx = (NDX(row,col) + NDX(row,col+1))/2;
+        yy = (NDY(row,col) + NDY(row+1,col))/2;
+        [cc, dd] = min(sqrt((xx - bcx).^2 + (yy - bcy).^2));
+        if cc < 0.01
+            FACEFLOWS(row,col).meshID = dd;
+            FACEFLOWS(row,col).meshNDid = msh(dd,:);
+        else
+            error('The code should never reach here')
+        end
+
+        face_vert_vel_values(dd,:) = FACEFLOWS(row,col).VERT';
+```
+If this is the first cell `row=1, col=1` then we simply assigned the face flows to the variables.
+```
+        if cnt_fc == 0
+            face_node_ids(1:4,:) = [msh(dd,1:2); msh(dd,2:3);msh(dd,3:4); msh(dd,[4 1])];
+            face_vel_ids(dd,:) = [-1 2 3 -4];
+            face_vel_values(1:4,:) = tmp_face_values;
+            cnt_fc = 4;
+        else
+```
+If the `face_node_ids` is not empty we need to loop though each face and test if the face is already included in the list. The following code assigns the node ids to `ida, idb` and checks if the `face_node_ids` containts a face with those ids. Since we do not know if the face in `face_node_ids` is written as `[ida idb]` or `[idb ida]` we test the first and if its empty we test the second option.
+```
+            for ii = 1:4
+                ida = msh(dd,ii);
+                if ii == 4
+                    idb = msh(dd,1);
+                else
+                    idb = msh(dd,ii+1);
+                end
+                fc_idx = find(ida == face_node_ids(1:cnt_fc,1) & idb == face_node_ids(1:cnt_fc,2));
+                if isempty(fc_idx)
+                    fc_idx = find(idb == face_node_ids(1:cnt_fc,1) & ida == face_node_ids(1:cnt_fc,2));
+                end
+```
+If the face is not in the list add a new face in the variables.
+```
+                if isempty(fc_idx)
+                    cnt_fc = cnt_fc + 1;
+                    face_node_ids(cnt_fc,:) = [ida idb];
+                    face_vel_values(cnt_fc,:) = tmp_face_values(ii,:);
+                    face_vel_ids(dd,ii) = cnt_fc;
+```
+If the face is in the list already the we add the ids to the element
+```
+                else
+                    face_vel_ids(dd,ii) = fc_idx;
+                end
+```
+Last we reverse the signs of the 1st and 4th face ([see more](https://github.com/giorgk/ichnos/wiki/File-formats#face-file))
+```
+                if ii == 1 || ii == 4
+                    face_vel_ids(dd,ii) = -face_vel_ids(dd,ii);
+                end
+            end
+        end
+    end
+end
+face_node_ids(cnt_fc+1:end,:) = [];
+face_vel_values(cnt_fc+1:end,:) = [];
+```
+We can now print the face id file
+```
+fid = fopen('mp_test_faceIds.ich','w');
+fprintf(fid,'%d %d %d %d\n', face_vel_ids');
+fclose(fid);
+```
+The velocities that we have assembled that far are in $m^3/day$. To convert them in $m/day$ we have to divided them by the face area. For the vertical velocities the calculation is trivial e.g. divide by $100^2$. For the horizontal flows the thickness of the layers is variable. To calculate the height of the faces we will use the variable `face_node_ids` which gives us the node ids. First we compute the thickness of the face at each face node and layer and then calculate the area with the trapezoid rule using as height the cell size which is 100 m. 
+
+```
+ida_thickness = abs(diff(Elev(face_node_ids(:,1),:),1,2));
+idb_thickness = abs(diff(Elev(face_node_ids(:,2),:),1,2));
+face_area = (ida_thickness + idb_thickness)*100/2;
+face_vel_values_m = face_vel_values./face_area;
+face_vert_vel_values_m = face_vert_vel_values/(100*100);
+```
+
+Last we print the velocities. The face velocities should be printed in the following order:</br>
+Face velocities from layer 1 to n followed by the vertical velocities from layers 1 to (n+1)
+```
+VDATA = [reshape(face_vel_values_m,size(face_vel_values_m,1)*size(face_vel_values_m,2),1); ...
+    reshape(face_vert_vel_values_m,size(face_vert_vel_values_m,1)*size(face_vert_vel_values_m,2),1)];
+
+fid = fopen('mp_test_vel.ich','w');
+fprintf(fid,'%.7e\n', VDATA);
+fclose(fid);
+```
+
+## Setup particle positions
+In this simulation we will release 180 particles from the 7 wells of the model distributed into 30 layers within 9.5 m radius from the well position ([see more](https://github.com/giorgk/ichnos/wiki/File-formats#wellfile)).
+```
+wells = [3516.248 5237.65816 -10 -150;...
+         7192.507 5173.802 -10 -200; ...
+         9896.432 4403.791 -10 -250; ...
+         8051.6 850.974 -50 -200; ...
+         6204.278 1352.196 -10 -200; ...
+         2635.606 1156.060 -10 -150; ...
+         2348.787 2648.002 -10 -100];
+fid = fopen('mp_test_wells.ich','w');
+fprintf(fid,'%d %d %.2f\n',[180 30 9.5]);
+fprintf(fid, '%d %.5f  %.5f  %.2f  %.2f 0\n', [(1:7)' wells]');
+```
+
+
+
+## Configuration files
+Here we describe the options for the main and velocity configuration file
+### Main configuration file
+
+#### Velocity section
+```
+[Velocity]
+XYZType = MESH2D
+Type = DETRM
+ConfigFile = mp_test_vf.ini
+```
+
+#### Domain section
+```
+[Domain]
+Outline = mp_test_outline.ich
+TopFile = mp_test_top.ich
+BottomFile = -300
+ProcessorPolys = 
+```
+
+#### Step configuration section
+```
+[StepConfig]
+Method = PECE
+Direction = -1
+StepSize = 50
+StepSizeTime = 100000
+nSteps = 5
+nStepsTime = 0
+minExitStepSize = 1
+```
+
+#### PECE section
+```
+[PECE]
+Order = 4
+Tolerance = 0.2
+```
+
+#### Stop criteria section
+```
+[StoppingCriteria]
+MaxIterationsPerStreamline = 3000
+MaxProcessorExchanges = 50
+AgeLimit = -1
+StuckIter = 10
+AttractFile =
+AttractRadius = 30
+```
+
+#### Input output section
+```
+[InputOutput]
+ParticleFile = 
+WellFile = mp_test_wells.ich
+OutputFile = path/to/mp_test_out
+PrintH5 = 1
+PrintASCII = 1
+ParticlesInParallel = 5000
+GatherOneFile = 0
+```
+
+#### Other section
+```
+[Other]
+Version = 0.4.10
+Nrealizations = 1
+nThreads = 1
+RunAsThread = 1
+OutFreq = 10
+```
+
+### Velocity configuration file
+#### Velocity section
+```
+[Velocity]
+Prefix = mp_test_vel_
+LeadingZeros = 3
+Suffix = .ich
+Type = DETRM
+TimeStepFile =
+TimeInterp =
+RepeatTime = 0
+Multiplier = 1
+```
+
+#### MESH2D section
+```
+[MESH2D]
+NodeFile = mp_test_Node.ich
+MeshFile = mp_test_Mesh.ich
+ElevationFile = mp_test_Elev.ich
+FaceIdFile = mp_test_faceIds.ich
+Nlayers = 20
+INTERP = FACE
+```
+
+#### Porosity section
+```
+[Porosity]
+Value = 0.1
+```
+
+## Run simulation
+
+
+----
+----
+----
+----
+----
+----
+# THE MODLFOW EXAMPLE STOPS HERE </br> EVERYTHING BELOW THAT IS OBSOLETE
+I keep it just because I might find useful snippets.
 
 
 Then we can import the data in Matlab as a table and calculate the height e.g. Dz of the cells
