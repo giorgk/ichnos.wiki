@@ -5,6 +5,8 @@ The hypothetical example is described in great detail in the [paper]()
 ### Outline
 The domain in this example is a rectangular box with dimensions 12 x 6 km.
 <img src="img/ModflowDomain.png" alt="Hypothetical Modflow domain" width="400"/>
+
+The elements must be counter clockwise oriented
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
 fid = fopen('mp_test_outline.ich', 'w');
@@ -284,6 +286,7 @@ wells = [3516.248 5237.65816 -10 -150;...
 fid = fopen('mp_test_wells.ich','w');
 fprintf(fid,'%d %d %.2f\n',[180 30 9.5]);
 fprintf(fid, '%d %.5f  %.5f  %.2f  %.2f 0\n', [(1:7)' wells]');
+fclose(fid);
 ```
 
 
