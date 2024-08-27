@@ -2,7 +2,7 @@ Welcome to the Ichnos wiki!
 
 Here you can find information about how to prepare the input files, run the code and reading the results. 
 
-To run the code one has to create a number of input files which describe the domain boundaries and the velocity field. There are also several options for each simulation. All the options are defined under two main files:
+To run the code one has to create a number of input files that describe the domain boundaries and the velocity field. There are also several options for each simulation. All the input files and simulation options are defined under two main files:
 * [Main configuration](https://github.com/giorgk/ichnos/wiki#main-configuration-file) file.
 * [Velocity configuration](https://github.com/giorgk/ichnos/wiki#velocity-configuration-file)  file.
 
@@ -13,12 +13,28 @@ Ichnos is a console application therefore you can run it from a terminal as:</br
 ichnos.exe -c config.ini
 ```
 The following is a list of input arguments to Ichnos executable.
-* -v : prints the version and exits.
-* -h : prints the list of options and exits.
-* -c config.ini : Runs the model using the parameters described in the config.ini file.
-* -g : Runs the model in gather mode which assembles the particles from the various files. This is used as a second step in multiprocessing simulations.
-* -n `Nproc`: This is required during the gather mode. `Nproc` is the number of processors used in particle tracking. 
-* -i `Niter` : This is required during the gather mode. `Niter` is the number of iterations.
+* `-v` : prints the version and exits.
+* `-h` : prints the list of options and exits.
+* `-c config.ini` : Runs the model using the parameters described in the config.ini file.
+* `-g -n Nproc -i Niter` : Runs the model in gather mode which assembles the streamlines from the various files. This is used as a second step in multicore simulations where each core traces only part of domain. `Nproc` is the number of processors used in particle tracking and `Niter` is the number of iterations. ([See more](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor#run-particle-tracking))
+
+## Running Ichnos in Parallel
+Ichnos provides two types of parallelizations
+### 1) Single domain, multi-core/thread.
+In this mode the particles are divided into `N` groups, where `N` is the number of cores/threads, and those groups are treaced concurrently.
+### 2) Multi subdomain, multi-core/thread
+In this mode the domain is split into subdomains. Here the user is responsible to run the simulations with as many cores as the nubmer of subdomains. Each subdomain traces the particle inside its boundaries once the particle moves out of the boundaries of the subdomain then the particle tracking is continued by a different subdomain. In this mode the particles are split according to their relationship with the subdomains. For example, if the domain is split into 32 subdomains but the particles are all fall within one subdomain then the core associated with this subdomain will perform all the tracing and the remaining 31 cores would be idle.
+
+In both cases the running command is identical
+Under windows a multicore simulation would start as follows:
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n Nproc ichnos.exe -c config.ini
+```
+while under linux the command would be similar:
+```
+mpirun  -n Nproc ichnos.exe -c config.ini
+```
+where `Nproc` is an integer with the number of processors.
 
 # Getting started
 
@@ -293,6 +309,7 @@ The parameters that do not fit to any category are specified under this section.
 |nThreads|`[integer]`|The number of threads if you are running in multithreaded mode|
 |RunAsThread|`[boolean]`|Run the code as Multithreaded. This is used in multi-core simulations when the particle work load is split into several processors which do not share the memory|
 |OutFreq|`[double]`|This is used in *RunAsThread* mode and indicates how frequently you would like the console to report the progress|
+|PrintVex|`[boolean]`|Prints to console the position and velocity at each step of tracing as VEX code. This is used for debuging the code and should always be 0 or not present at all which defaults to 0.
  
 
 The section should look like the following:
@@ -317,16 +334,78 @@ Depending on the type of velocity field the naming convention and the format of 
 ### Steady state
 - ASCII & HDF format
 
-For steady state the velocity files may contain the XYZ coordinates, additional point information and the 3 components of the velocity. The filename should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file for the steady state is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
+For steady state, the velocity files may contain the XYZ coordinates, additional point information and the 3 components of the velocity. The filename should strictly follow the naming convention: `Prefix_#####.ext` e.g. `examp1_v2_new_0000.vel` or `example1__004.ich`. The format of the velocity file for the steady state is given [here](https://github.com/giorgk/ichnos/wiki/File-formats#velocity)
 
 ### Transient state
 - ASCII format
 
-For transient state velocity fields the point coordinates and the velocities are printed into different files. The file with the XYZ data should have the format `Prefix_XYZ_#####.ext` while the velocity is printed into 3 different files with filename format `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext` for the x, y, z component of velocity respectively.
+For transient state velocity fields the point coordinates and the velocities are printed into different files. The file with the XYZ data should have the format `Prefix_XYZ_#####.ext` while the velocity is printed into 3 different files with filename format `Prefix_VX_#####.ext`, `Prefix_VY_#####.ext` and `Prefix_VZ_#####.ext` for the x, y, z component of velocity respectively. 
+
+### Face interpolation (Steady and Transient state)
+In the case of `FACE` interpolation under the MESH2D option the velocity does not require three components because the direction is dictated by the face orientation. The `FACE` velocity in this case is split into horizontal and vertical component. Therefore the horizontal velocity is printed into the `Prefix_VHOR_#####.ext` file and the vertical into `Prefix_VERT_#####.ext`  
 
 - HDF5 format
 
-In HDF5 format all the data are printed into one file under different dataset names. Therefore, the filename of the velocity should be similar to the steady state case `Prefix_#####.ext`.
+In HDF5 format all the data are printed into one file under different dataset names. Therefore, the filename of the velocity should be similar to the steady state case `Prefix_#####.ext`. The following datasets names are valid:
+
+<table>
+  <tr>
+    <td>Dataset Name</td>
+    <td>Type</td>
+    <td>Applicable for</td>
+    <td>Description</td>
+  </tr>
+  <tr>
+    <td> <code>XYZDR</code> </td>
+    <td><code>[float]</code> </td>
+    <td> <code>CLOUD</code> Steady and Transient state </td>
+    <td> The X,Y,Z coordinates, the Diameter and ratio parameter. The size must be equal to the cloud points</td>
+  </tr>
+  <tr>
+    <td> <code>PROC</code> </td>
+    <td><code>[integer]</code> </td>
+    <td> <code>CLOUD</code>  Steady and Transient state</td>
+    <td> The Processor id that each XYZDR point belongs to. The size must be equal to the cloud points</td>
+  </tr>
+  <tr>
+    <td> <code>VXYZ</code> </td>
+    <td><code>[float]</code> </td>
+    <td> <code>CLOUD</code>,<code>MESH2D</code>  Steady state</td>
+    <td> The X, Y, Z component of velocity. The size must be equal to the cloud points or mesh elements or mesh nodes  times the number of layers, depending the interpolation type</td>
+  </tr>
+  <tr>
+    <td> <code>VX</code> </td>
+    <td><code>[float]</code> </td>
+    <td> <code>CLOUD</code>,<code>MESH2D</code> Transient state </br>(expect <code>FACE</code>) </td>
+    <td> The X component of velocity. The size must be equal to the cloud points or mesh elements or mesh nodes  times the number of layers, depending the interpolation type</td>
+  </tr>
+  <tr>
+    <td> <code>VY</code> </td>
+    <td><code>[float]</code> </td>
+    <td> <code>CLOUD</code>,<code>MESH2D</code> Transient state </br>(expect <code>FACE</code>) </td>
+    <td> The Y component of velocity. The size must be equal to the cloud points or mesh elements or mesh nodes times the number of layers, depending the interpolation type</td>
+  </tr>
+  <tr>
+    <td> <code>VZ</code> </td>
+    <td><code>[float]</code> </td>
+    <td> <code>CLOUD</code>,<code>MESH2D</code> Transient state </br>(expect <code>FACE</code>) </td>
+    <td> The Z component of velocity. The size must be equal to the cloud points or mesh elements or mesh nodes times the number of layers, depending the interpolation type</td>
+  </tr>
+  <tr>
+    <td> <code>VHOR</code> </td>
+    <td> <code>[float]</code> </td>
+    <td> <code>MESH2D</code> Steady and Transient state </br>(<code>FACE</code> ONLY) </td>
+    <td> The horizontal component of velocity. The size must be equal to the mesh faces times the number of layers</td>
+  </tr>
+  <tr>
+    <td> <code>VVER</code> </td>
+    <td> <code>[float]</code> </td>
+    <td> <code>MESH2D</code> Steady and Transient state </br>(<code>FACE</code> ONLY) </td>
+    <td> The vertical component of velocity. The size must be equal to the mesh faces times the number of layers + 1</td>
+  </tr>
+</table>
+
+The remaining options are explained in the table below:
 
 <table>
   <tr>

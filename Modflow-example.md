@@ -1,12 +1,12 @@
 # Hypothetical Modflow example
-The hypothetical example is described in great detail in the [paper]()
+The hypothetical example is described in great detail in the supplemental material of our [paper]()
 
 ## Domain
 ### Outline
-The domain in this example is a rectangular box with dimensions 12 x 6 km.
+The domain ofn this example is a rectangular box with dimensions 12 x 6 km.
 <img src="img/ModflowDomain.png" alt="Hypothetical Modflow domain" width="400"/>
 
-The elements must be counter clockwise oriented
+The elements must be counter clockwise oriented.
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
 fid = fopen('mp_test_outline.ich', 'w');
@@ -16,7 +16,7 @@ fclose(fid);
 ```
 
 ### Top
-The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes and provide information on the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside.
+The top varies linearly from 6 m at `x = 0` to 10 m at `x = 12 km`. To define the top we will use the [MESH2D](https://github.com/giorgk/ichnos/wiki/File-formats#top-and-bottom) option where we set the elevation at the mesh nodes and provide information on the mesh connectivity. Here we will use a mesh with 1 element. We will offset the nodes by 1 m to avoid situations where an interpolated point lies on the edge but due to numerical imprecision is found outside. Note that the radius parameter was set to 12000 so that all points of the domain are within the search radius from the barycenter of the single element.  
 ```
 a = (10-6)/12000; % slope
 b = 6; % intercept
@@ -39,7 +39,7 @@ BottomFile = -300
 In this example we will use the `FACE` interpolation option of Ichnos which requires to define a 2D mesh.
 
 ### Mesh2D development
-In real application the mesh maybe provided as shapefile as in [CVHM2](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc) application. Here because the mesh is very simple we will create it via code.</br>
+In a real application the mesh maybe provided as a shapefile e.g. [CVHM2](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc). Here because the mesh is very simple we will create it via code.</br>
 The mesh requires three files: i) [node file](https://github.com/giorgk/ichnos/wiki/File-formats#node-file), ii) [mesh file](https://github.com/giorgk/ichnos/wiki/File-formats#mesh-file) and iii) [elevation file](https://github.com/giorgk/ichnos/wiki/File-formats#elevation-file). 
 #### Node file
 
@@ -71,7 +71,7 @@ for ii = 1:size(linind,1)-1
     end
 end
 ```
-Print the mesh file. Note that the mesh file expects the indices to start at 1 not 0. The fifth column is the processor id. The mesh indices must be in counter clockwise order. The above loop the elements are prepared so that they are all counter clockwise.
+Print the mesh file. Note that the mesh file expects the indices to start at 1 not 0. The fifth column is the processor id. The mesh indices must be oriented in counter clockwise order. The above loop setups the elements so that they are all counter clockwise.
 
 ```
 fid = fopen('mp_test_Mesh.ich','w');
@@ -100,9 +100,9 @@ fclose(fid);
 
 ### Velocity
 
-The Modflow simulation generated a cell by cell file which contains the flow information that we will use it to derive the groundwater velocity. The *.cbc file can be downloaded from [this link](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/mp_test02/mp_test02.cbc). To read it within matlab we use the [readCVHMcbc.m](https://gist.github.com/giorgk/4e847248948b82687d280aba05288080) which is provided as gist.
+The Modflow simulation generates a cell by cell file which contains the flow information that we will use it to derive the groundwater velocity. The *.cbc file of our example can be downloaded from [this link](https://raw.githubusercontent.com/wiki/giorgk/ichnos/Mwrkspc/mp_test02/mp_test02.cbc). To read it using matlab we use the [readCVHMcbc.m](https://gist.github.com/giorgk/4e847248948b82687d280aba05288080) which is provided as gist.
 
-To read the cell by cell file
+Read the cell by cell file
 ```
 cbc = readCVHMcbc('mp_test02.cbc');
 ```
@@ -183,7 +183,7 @@ Next we populate the temporary variable `tmp_face_values` with the face flows of
             tmp_face_values(4,:) = FACEFLOWS(row-1,col).FRONT';
         end
 ```
-The following part of the loop identifies the row index `dd` of the `msh` that corresponds to the `row, col` cell. We do this by calculating the distance of the barycenter `xx,yy` of the `row,col` cell with the barycenters `bcx,bcy` of the `msh`. The distance should be almost zero and it should always find an element. Once we know the mesh index we populate the vertical flows.  
+The following part of the loop identifies the row index `dd` of the `msh` that corresponds to the `row, col` cell. We do this by calculating the distance between the barycenter `xx,yy` of the `row,col` cell and all barycenters `bcx,bcy` of the `msh`. The distance should be almost zero and it should always find an element. Once we know the mesh index we populate the vertical flows.  
 ```
         xx = (NDX(row,col) + NDX(row,col+1))/2;
         yy = (NDY(row,col) + NDY(row+1,col))/2;
@@ -252,7 +252,7 @@ fid = fopen('mp_test_faceIds.ich','w');
 fprintf(fid,'%d %d %d %d\n', face_vel_ids');
 fclose(fid);
 ```
-The velocities that we have assembled that far are in $m^3/day$. To convert them in $m/day$ we have to divided them by the face area. For the vertical velocities the calculation is trivial e.g. divide by $100^2$. For the horizontal flows the thickness of the layers is variable. To calculate the height of the faces we will use the variable `face_node_ids` which gives us the node ids. First we compute the thickness of the face at each face node and layer and then calculate the area with the trapezoid rule using as height the cell size which is 100 m. 
+The velocities that we have assembled that far are in $m^3/day$. To convert them in $m/day$ we have to divide them by the face area. For the vertical velocities the calculation is trivial e.g. divide by $100^2$. For the horizontal flows the thickness of the layers is variable. To calculate the height of the faces we will use the variable `face_node_ids` which gives us the node ids. First we compute the thickness of the face at each face node and layer and then calculate the area with the trapezoid rule using as height the cell size which is 100 m. 
 
 ```
 ida_thickness = abs(diff(Elev(face_node_ids(:,1),:),1,2));
@@ -261,16 +261,58 @@ face_area = (ida_thickness + idb_thickness)*100/2;
 face_vel_values_m = face_vel_values./face_area;
 face_vert_vel_values_m = face_vert_vel_values/(100*100);
 ```
-
-Last we print the velocities. The face velocities should be printed in the following order:</br>
-Face velocities from layer 1 to n followed by the vertical velocities from layers 1 to (n+1)
+Before we print the velocities into files lets examine the velocity for one cell. Note that this is for illustration only and it is not needed for the file preparation.</br>
+We are going to example the velocities of the cell with `(row,col,lay)=(35,23,6)` and  
 ```
-VDATA = [reshape(face_vel_values_m,size(face_vel_values_m,1)*size(face_vel_values_m,2),1); ...
-    reshape(face_vert_vel_values_m,size(face_vert_vel_values_m,1)*size(face_vert_vel_values_m,2),1)];
+r = 35;c = 23;l = 6;
+FACEFLOWS(r,c).meshID
+face_vel_ids(FACEFLOWS(r,c).meshID,:)
+face_vel_values_m(abs(face_vel_ids(FACEFLOWS(r,c).meshID,:)),6)*1000
+```
+The outcome of this is 
+```
+4103
+-8359	8360	8361	-8119
+14.1919
+-17.0996
+18.0779
+-21.2955
+```
+where 4103 is the element id for the cell (35,23), the next line are the rows of the face velocities that correspond to the particular faces and the remaining lines are the velocity values multilied by 1000. </br>
+* 1st face (west): </br>
+The velocity of the first face has magnitude equal to 14.1919 and the direction is towards the element since index -8359 is negative
+* 2nd face (south):</br> The velocity of the second face is listed as outflow. However the magnitude is -17.0996, which is negative therefore this velocity is also inflow.
+* 3rd face (east): </br> The velocity of this face is outflow because both the face is is positive, which indicates outflow and the magnitude is positive (18.0779) which means that the direction is the same as the face indicates
+* 4th face (north):</br> The fourth face has negative index which means inflow however this is reversed by the negative sign of the velocity magnitute
 
-fid = fopen('mp_test_vel.ich','w');
-fprintf(fid,'%.7e\n', VDATA);
+
+Last we print the velocities. For the `FACE` interpolation option the horizontal and vertical velocities are printed either in different files or different datasets. In either case we have to reformat them
+```
+VHOR = reshape(face_vel_values_m,size(face_vel_values_m,1)*size(face_vel_values_m,2),1);
+VVER = reshape(face_vert_vel_values_m,size(face_vert_vel_values_m,1)*size(face_vert_vel_values_m,2),1);
+```
+The `VHOR` and `VVER` variables have `nFaces*nLayers` and `nElements*(nLayers+1)` rows respectively and 1 column. If the velocities were transient then for each time step we would add a column.
+
+#### ASCII Format
+For ascii files we print two files as follows
+```
+fid = fopen('mp_test_vel_VHOR_000.ich','w');
+fprintf(fid,'%.7e\n', VHOR');
 fclose(fid);
+
+fid = fopen('mp_test_vel_VVER_000.ich','w');
+fprintf(fid,'%.7e\n', VVER');
+fclose(fid);
+```
+#### HDF5 format
+For HDF5 the velocities are printed under different datasets
+
+```
+fname = fullfile('mp_test_vel_000.h5');
+h5create(fname,'/VHOR',[size(VHOR,1) size(VHOR,2)], 'Datatype','single');
+h5write(fname, '/VHOR', VHOR);
+h5create(fname,'/VVER',[size(VVER,1) size(VVER,2)], 'Datatype','single');
+h5write(fname, '/VVER', VVER);
 ```
 
 ## Setup particle positions
@@ -377,6 +419,7 @@ TimeInterp =
 RepeatTime = 0
 Multiplier = 1
 ```
+The option `Suffix = .ich` will make ichnos to read the ascii files. Alternatively we can pass `Suffix = .h5` which will make the code to read the hdf5 files. In general reading HDF5 is much faster.
 
 #### MESH2D section
 ```
