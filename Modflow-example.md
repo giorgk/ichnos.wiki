@@ -486,7 +486,7 @@ tic
 S = readICHNOStraj('mp_test_out_iter_0000.h5');
 toc
 ```
-Lets finally visualize the streamlines
+Lets finally visualize the streamlines. The output structure `S` is discussed [here](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example#post-process-output). 
 ```
 figure()
 clf
@@ -564,7 +564,7 @@ In multicore simulations the streamlines have been printed into multiple files
 
 Notice that there is a `_proc_####` appended to each file.
 
-We can read and visualize them in a similar way
+We can read and visualize them in a similar way.
 ```
 cl_ord = colororder;
 figure()
@@ -583,6 +583,7 @@ plot(wells(:,1),wells(:,2),'xk','MarkerSize',7,'LineWidth',2)
 axis off
 
 ```
+In the following we plot each processor streamlines with different color. 
 
 <img src="img/multiprocesoutputStreamlines.png" alt="Hypothetical Modflow streamlines" width="600"/>
 
