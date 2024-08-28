@@ -45,7 +45,7 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 ### Face Interpolation example
 Among all interpolation options that are available at Ichnos the `FACE` interpolation is probably the most difficult to prepare. In the following we have prepared two examples.
 
-1. [Simple Face example]() </br> In this example we built via code a very simple mesh 3x3 and hardcode the face velocity and discuss how to format the face velocity files.
+1. [Simple Face example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) </br> In this example we built via code a very simple mesh 3x3 and hardcode the face velocity and discuss how to format the face velocity files.
 
 2. [Hypothetical Modflow]()</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
 
