@@ -7,7 +7,7 @@ There are two support main structures for the velocity data.
 The __CLOUD__ structure and the __MESH2D__ structure. The __CLOUD__ structure assumes that the velocity data points is a cloud of points. The __MESH2D__ structure assumes that the velocity points are defined on a finite element mesh or grid structure. 
 
 :information_source:Note   
-The __MESH2D__ can be used for the cases where the 3D mesh is created by extruding in the vertical direction 2D mesh.
+The __MESH2D__ can be used for the cases where the 3D mesh is created by extruding in the vertical direction a 2D mesh.
 
 The input data depend on the structure type. Here we have grouped the data preparation into these two categories
 
@@ -41,6 +41,13 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 ### Examples based on Hydrogeosphere/Tecplot
 - [Based on a Hydrogeosphere Simulation](https://github.com/giorgk/ichnos/wiki/HGS-example)
 - [C2VSim Tecplot output]()
+
+### Face Interpolation example
+Among all interpolation options that are available at Ichnos the `FACE` interpolation is probably the most difficult to prepare. In the following we have prepared two examples.
+
+1. [Simple Face example]() </br> In this example we built via code a very simple mesh 3x3 and hardcode the face velocity and discuss how to format the face velocity files.
+
+2. [Hypothetical Modflow]()</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
 
 ### Examples based on CVHM2 (Modflow)
 - [Element interpolation](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc)
