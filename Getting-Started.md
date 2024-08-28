@@ -47,7 +47,7 @@ Among all interpolation options that are available at Ichnos the `FACE` interpol
 
 1. [Simple Face example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) </br> In this example we built via code a very simple mesh 3x3 and hardcode the face velocity and discuss how to format the face velocity files.
 
-2. [Hypothetical Modflow]()</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
+2. [Hypothetical Modflow](https://github.com/giorgk/ichnos/wiki/Modflow-example)</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
 
 ### Examples based on CVHM2 (Modflow)
 - [Element interpolation](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc)

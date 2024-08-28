@@ -1,5 +1,5 @@
 # Hypothetical Modflow example
-The hypothetical example is described in great detail in the supplemental material of our [paper]()
+The hypothetical example is described in great detail in the supplemental material of our [paper]() (the link will be added)
 
 ## Domain
 ### Outline
@@ -285,6 +285,10 @@ The velocity of the first face has magnitude equal to 14.1919 and the direction 
 * 3rd face (east): </br> The velocity of this face is outflow because both the face is is positive, which indicates outflow and the magnitude is positive (18.0779) which means that the direction is the same as the face indicates
 * 4th face (north):</br> The fourth face has negative index which means inflow however this is reversed by the negative sign of the velocity magnitute
 
+The positive vertial velocities in Modflow denote downward movement. However Ichnos assume positive the upwater movement therefore we have to reverse the signs
+```
+face_vert_vel_values_m = -1*face_vert_vel_values_m;
+```
 
 Last we print the velocities. For the `FACE` interpolation option the horizontal and vertical velocities are printed either in different files or different datasets. In either case we have to reformat them
 ```
@@ -292,6 +296,7 @@ VHOR = reshape(face_vel_values_m,size(face_vel_values_m,1)*size(face_vel_values_
 VVER = reshape(face_vert_vel_values_m,size(face_vert_vel_values_m,1)*size(face_vert_vel_values_m,2),1);
 ```
 The `VHOR` and `VVER` variables have `nFaces*nLayers` and `nElements*(nLayers+1)` rows respectively and 1 column. If the velocities were transient then for each time step we would add a column.
+
 
 #### ASCII Format
 For ascii files we print two files as follows
@@ -403,7 +408,7 @@ Version = 0.4.10
 Nrealizations = 1
 nThreads = 1
 RunAsThread = 1
-OutFreq = 10
+OutFreq = 20
 ```
 
 ### Velocity configuration file
@@ -439,7 +444,147 @@ Value = 0.1
 ```
 
 ## Run simulation
+### Single process
+Ichnos is a concole application. To run it execute the following in a terminal. (e.g windows powershell) 
+```
+ichnos.exe -c .\mp_test_config.ini
+```
+This will execute the tracing using a sinlge process and the output log of the simulation will be similar to the following
+```
+Ichnos started at Wed Aug 28 10:00:47 2024
 
+Ichnos will run using 1 processors
+Reading input data...
+--> Configuration file: .\mp_test_config.ini
+        Reading XYZ data from mp_test_vf.ini...
+        Point Set Building time: 0.0015035
+--> Velocity configuration file: mp_test_vf.ini
+        Read Velocity in : 0.0516712
+Tracing particles...
+-20 % |253 of 1260
+-40 % |505 of 1260
+-60 % |757 of 1260
+-80 % |1009 of 1260
+Total simulation Time : 1.66174
+Ichnos Finished at Wed Aug 28 10:00:53 2024
+```
+
+The output of this run is a single file which has the prefix  `OutputFile = path/to/mp_test_out`
+We can read this file in matlab using the [readICHNOStraj](https://github.com/UCD-GW-Nitrate/gwtools/blob/master/Matlab/readICHNOStraj.m) function which is part of our [gwtools](https://github.com/UCD-GW-Nitrate/gwtools) repository.
+
+Depending the flags `PrintH5 = 1` and `PrintASCII = 1` we can print the output to hdf5, ascii or both.
+To read the ascii we can do in one line but we use `tic/toc` to count the reading time. The following required about 77 seconds
+```
+tic
+S = readICHNOStraj('mp_test_out_iter_0000.traj');
+toc
+```
+
+For HDF5 we can use the same command but this time it took 3.4 seconds to read.
+```
+tic
+S = readICHNOStraj('mp_test_out_iter_0000.h5');
+toc
+```
+Lets finally visualize the streamlines
+```
+figure()
+clf
+plot(domain_poly([1:4 1],1),domain_poly([1:4 1],2),'b')
+hold on
+for ii = 1:length(S)
+    plot(S(ii,1).p(:,1),S(ii,1).p(:,2),'r')
+end 
+axis equal
+plot(wells(:,1),wells(:,2),'xk','MarkerSize',7,'LineWidth',2)
+axis off
+```
+
+<img src="img/HypotheticalModflowResult.png" alt="Hypothetical Modflow streamlines" width="600"/>
+
+
+### Multi process
+Notice that the simulation was executed in 1.66 seconds. In such a small test case there is no essential benefit to run it as a multi process. However if there is a need to run e.g millions of particles we can speed up the simulation by distributing the particles into different processors. This does not involve any further step during the setup files
+
+To run as multicore process we change the console command as follows:
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c .\mp_test_config.ini
+```
+where `-n 4` is the number of cores to use.
+
+As we can see from the console output each core reads the configuration file and all the input files and they all build the required sets for the simulation.
+
+Then the 1260 particles are split into 4 groups of 315 which are traced concurrently. Each core track its own progress and reports it. Overall the simulation time is now 0.5 seconds
+```
+--> Configuration file: .\mp_test_config.ini
+--> Configuration file: .\mp_test_config.ini
+--> Configuration file: .\mp_test_config.ini
+Ichnos started at Wed Aug 28 10:31:26 2024
+
+Ichnos will run using 4 processors
+Reading input data...
+--> Configuration file: .\mp_test_config.ini
+        Reading XYZ data from mp_test_vf.ini...
+        Point Set Building time: 0.0015831
+        Point Set Building time: 0.0013765
+        Point Set Building time: 0.0012532
+        Point Set Building time: 0.0017601
+--> Velocity configuration file: mp_test_vf.ini
+        Read Velocity in : 0.0371177
+        Read Velocity in : 0.0371967
+        Read Velocity in : 0.0383967
+        Read Velocity in : 0.0385424
+Tracing particles...
+-20 % |64 of 315
+-20 % |64 of 315
+-20 % |64 of 315
+-20 % |64 of 315
+-40 % |127 of 315
+-40 % |127 of 315
+-40 % |127 of 315
+-40 % |127 of 315
+-60 % |190 of 315
+-60 % |190 of 315
+-60 % |190 of 315
+-60 % |190 of 315
+-80 % |253 of 315
+-80 % |253 of 315
+-80 % |253 of 315
+-80 % |253 of 315
+Total simulation Time : 0.511868
+Total simulation Time : 0.530232
+Total simulation Time : 0.516778
+Total simulation Time : 0.523475
+Ichnos Finished at Wed Aug 28 10:31:28 2024
+```
+
+In multicore simulations the streamlines have been printed into multiple files
+
+<img src="img/multiprocesoutputsfiles.png" alt="Hypothetical Modflow streamlines" width="600"/>
+
+Notice that there is a `_proc_####` appended to each file.
+
+We can read and visualize them in a similar way
+```
+cl_ord = colororder;
+figure()
+clf
+plot(domain_poly([1:4 1],1),domain_poly([1:4 1],2),'b')
+hold on
+for ii = 1:4
+    S(ii,1).Data = readICHNOStraj(['mp_test_out_iter_0000_iproc_' num2str(ii-1,'%04d') '.h5']);
+
+    for j = 1:length(S(ii,1).Data)
+        plot(S(ii,1).Data(j,1).p(:,1),S(ii,1).Data(j,1).p(:,2),'Color',cl_ord(ii+1,:))
+    end 
+end
+axis equal
+plot(wells(:,1),wells(:,2),'xk','MarkerSize',7,'LineWidth',2)
+axis off
+
+```
+
+<img src="img/multiprocesoutputStreamlines.png" alt="Hypothetical Modflow streamlines" width="600"/>
 
 ----
 ----

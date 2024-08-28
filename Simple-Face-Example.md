@@ -253,6 +253,80 @@ INTERP = FACE
 Value = 1
 ```
 
+## Run Ichnos
+To run this simulation we have to execute the following command under a terminal (e.g. windows powershell)
+
+```
+ichnos.exe -c SimpleFace_config.ini
+```
+This will produce an output similar to the following
+```
+G:\UCDAVIS\ichnos\ichnos_code\cmake-build-debug\ichnos.exe -c SImpleFace_config.ini
+Ichnos started at Wed Aug 28 08:42:02 2024
+
+Ichnos will run using 1 processors
+Reading input data...
+--> Configuration file: SImpleFace_config.ini
+        Reading XYZ data from SimpleFace_vf.ini...
+        Point Set Building time: 0.0001065
+--> Velocity configuration file: SimpleFace_vf.ini
+        Read Velocity in : 0.0006891
+Tracing particles...
+-10 % |5 of 42
+-20 % |9 of 42
+-30 % |13 of 42
+-40 % |17 of 42
+-50 % |22 of 42
+-60 % |26 of 42
+-70 % |30 of 42
+-80 % |34 of 42
+-90 % |38 of 42
+Total simulation Time : 0.209663
+Ichnos Finished at Wed Aug 28 08:42:03 2024
+
+
+Process finished with exit code 0
+```
+
+## Post process output
+Ichnos prints the streamlines into a file with extension *.traj or *.h5 or both depending on the input output flags
+
+In Matlab both of these files can be read using the same command
+```
+S = readICHNOStraj('output\SimpleFace_out_iter_0000.traj');
+```
+or 
+```
+S = readICHNOStraj('output\SimpleFace_out_iter_0000.h5');
+```
+The [readICHNOStraj](https://github.com/UCD-GW-Nitrate/gwtools/blob/master/Matlab/readICHNOStraj.m) matlab function is part of our [gwtools](https://github.com/UCD-GW-Nitrate/gwtools) repository.
+
+The following figure shows  the output of S structure 
+
+<img src="img/SimpleFaceOutputStruct.png" alt="Flow direction in the simple face example" width="600"/>
+
+`Eid` and `Sid` are the ids that we setup in the particle file. `p`, `v` and `t` contain the positions the velocities and the time at each particle position. `ER` is the termination reason. [See here](https://github.com/giorgk/ichnos/wiki/File-formats#output-file) for a list of termination reasons. `Xend, Yend` are the last point of the particle tracking, `Time` is the total travel time and `Len` is the length of the streamline
+
+Next we will plot the streamlines overalied on the mesh. Note that for too many streamlines e.g. hundrends with many points plotting can be very tricky in matlab
+```
+figure()
+clf
+hold on
+for ii = 1:9
+    plot(ND(msh(ii,[1:4 1]),1), ND(msh(ii,[1:4 1]),2),'b')
+end
+for ii = 1:length(S)
+    plot(S(ii,1).p(:,1),S(ii,1).p(:,2),'r')
+end
+```
+
+<img src="img/SimpleFaceOutput.png" alt="Flow direction in the simple face example" width="500"/>
+
+----
+----
+
+
+
 
 
 
