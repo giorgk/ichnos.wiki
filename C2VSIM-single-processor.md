@@ -6,7 +6,7 @@ In addition, the following shows the input file preparation when a single proces
 
 ## Setup C2VSim simulation
 
-The C2VSim model can be downloaded from the [DWR repository](https://data.cnra.ca.gov/dataset/c2vsimfg-version-1-01). The download includes only the inputs and one need to run the model to create the outputs.
+The C2VSim model can be downloaded from the [DWR repository](https://catalog.data.gov/dataset/c2vsimfg-version-1-01-31dd5/resource/29c69c02-a469-4374-8827-a62962bb002c?inner_span=True). The download includes only the inputs and one need to run the model to create the outputs.
 
 By default, the velocity is not printed. To print the velocity field you need to set a filename for the `VELOUTFL` parameter of the main Groundwater input file. (For version 1 and 1.01 the name of this file is C2VSimFG_Groundwater1974.dat). For this tutorial we assume that we set the name of the velocity output as `C2VSimFG_GW_VELOUTFL.out`.
 
