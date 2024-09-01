@@ -23,7 +23,7 @@ Ichnos provides two types of parallelizations
 ### 1) Single domain, multi-core/thread.
 In this mode the particles are divided into `N` groups, where `N` is the number of cores/threads, and those groups are treaced concurrently.
 ### 2) Multi subdomain, multi-core/thread
-In this mode the domain is split into subdomains. Here the user is responsible to run the simulations with as many cores as the nubmer of subdomains. Each subdomain traces the particle inside its boundaries once the particle moves out of the boundaries of the subdomain then the particle tracking is continued by a different subdomain. In this mode the particles are split according to their relationship with the subdomains. For example, if the domain is split into 32 subdomains but the particles are all fall within one subdomain then the core associated with this subdomain will perform all the tracing and the remaining 31 cores would be idle.
+In this mode the domain is split into subdomains. Here the user is responsible to run the simulations with as many cores as the number of subdomains. Each subdomain traces the particle inside its boundaries. Once the particle moves out of the boundaries of the subdomain then the particle tracking continues to an adjacent subdomain. In this mode the particles are split according to their relationship with the subdomains. For example, if the domain is split into 32 subdomains but the initial positions of particles are all fall within one subdomain then the core associated with this subdomain will perform all the tracing and the remaining 31 cores would be idle.
 
 In both cases the running command is identical
 Under windows a multicore simulation would start as follows:

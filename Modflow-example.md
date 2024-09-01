@@ -588,12 +588,11 @@ In the following we plot each processor streamlines with different color.
 <img src="img/multiprocesoutputStreamlines.PNG" alt="Hypothetical Modflow streamlines" width="600"/>
 
 ----
-----
-----
-----
-----
-----
-# THE MODLFOW EXAMPLE STOPS HERE </br> EVERYTHING BELOW THAT IS OBSOLETE
+
+
+
+
+<!-- # THE MODLFOW EXAMPLE STOPS HERE </br> EVERYTHING BELOW THAT IS OBSOLETE
 I keep it just because I might find useful snippets.
 
 
@@ -778,7 +777,7 @@ mult = 100000;
 fid = fopen(fullfile(input_dir,'mp_test_VelFACE_0000.ich'),'w');
 fprintf(fid,'%.5f\n', VDATA.*mult);
 fclose(fid);
-```
+``` -->
 
 
 
