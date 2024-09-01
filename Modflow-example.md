@@ -3,10 +3,10 @@ The hypothetical example is described in great detail in the supplemental materi
 
 ## Domain
 ### Outline
-The domain ofn this example is a rectangular box with dimensions 12 x 6 km.
+The domain of this example is a rectangular box with dimensions 12 x 6 km.
 <img src="img/ModflowDomain.png" alt="Hypothetical Modflow domain" width="400"/>
 
-The elements must be counter clockwise oriented.
+The polygon must be counter clockwise oriented.
 ```
 domain_poly = [0 0;12000 0;12000 6000; 0 6000];
 fid = fopen('mp_test_outline.ich', 'w');
@@ -183,7 +183,7 @@ Next we populate the temporary variable `tmp_face_values` with the face flows of
             tmp_face_values(4,:) = FACEFLOWS(row-1,col).FRONT';
         end
 ```
-The following part of the loop identifies the row index `dd` of the `msh` that corresponds to the `row, col` cell. We do this by calculating the distance between the barycenter `xx,yy` of the `row,col` cell and all barycenters `bcx,bcy` of the `msh`. The distance should be almost zero and it should always find an element. Once we know the mesh index we populate the vertical flows.  
+The following part of the loop identifies the row index `dd` of the `msh` that corresponds to the `row, col` cell. We do this by calculating the distance between the barycenter `xx,yy` of the `row,col` cell and all barycenters `bcx,bcy` of the `msh`. The minimum distance should be almost zero which indicates the element that corresponds to the `row,col` cell. This should always find an element. Once we know the mesh index we populate the vertical flows.  
 ```
         xx = (NDX(row,col) + NDX(row,col+1))/2;
         yy = (NDY(row,col) + NDY(row+1,col))/2;
@@ -228,7 +228,7 @@ If the face is not in the list add a new face in the variables.
                     face_vel_values(cnt_fc,:) = tmp_face_values(ii,:);
                     face_vel_ids(dd,ii) = cnt_fc;
 ```
-If the face is in the list already the we add the ids to the element
+If the face is already in the list we add the id (e.g. the row in the `face_node_ids` variable) to the element
 ```
                 else
                     face_vel_ids(dd,ii) = fc_idx;
@@ -285,7 +285,7 @@ The velocity of the first face has magnitude equal to 14.1919 and the direction 
 * 3rd face (east): </br> The velocity of this face is outflow because both the face is is positive, which indicates outflow and the magnitude is positive (18.0779) which means that the direction is the same as the face indicates
 * 4th face (north):</br> The fourth face has negative index which means inflow however this is reversed by the negative sign of the velocity magnitute
 
-The positive vertial velocities in Modflow denote downward movement. However Ichnos assume positive the upwater movement therefore we have to reverse the signs
+The positive vertical velocities in Modflow denote downward movement. However Ichnos assumes positive the upward movement therefore we have to reverse the signs
 ```
 face_vert_vel_values_m = -1*face_vert_vel_values_m;
 ```
@@ -486,7 +486,7 @@ tic
 S = readICHNOStraj('mp_test_out_iter_0000.h5');
 toc
 ```
-Lets finally visualize the streamlines. The output structure `S` is discussed [here](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example#post-process-output). 
+Finally lets visualize the streamlines. The output structure `S` is discussed [here](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example#post-process-output). 
 ```
 figure()
 clf
@@ -514,7 +514,7 @@ where `-n 4` is the number of cores to use.
 
 As we can see from the console output each core reads the configuration file and all the input files and they all build the required sets for the simulation.
 
-Then the 1260 particles are split into 4 groups of 315 which are traced concurrently. Each core track its own progress and reports it. Overall the simulation time is now 0.5 seconds
+Then the 1260 particles are split into 4 groups of 315 which are traced concurrently. Each core tracks its own progress and reports it. Overall the simulation time is now around 0.5 seconds
 ```
 --> Configuration file: .\mp_test_config.ini
 --> Configuration file: .\mp_test_config.ini
@@ -560,7 +560,7 @@ Ichnos Finished at Wed Aug 28 10:31:28 2024
 
 In multicore simulations the streamlines have been printed into multiple files
 
-<img src="img/multiprocesoutputsfiles.png" alt="Hypothetical Modflow streamlines" width="600"/>
+<img src="img/multiprocesoutputsfiles.PNG" alt="Hypothetical Modflow streamlines" width="600"/>
 
 Notice that there is a `_proc_####` appended to each file.
 
@@ -585,7 +585,7 @@ axis off
 ```
 In the following we plot each processor streamlines with different color. 
 
-<img src="img/multiprocesoutputStreamlines.png" alt="Hypothetical Modflow streamlines" width="600"/>
+<img src="img/multiprocesoutputStreamlines.PNG" alt="Hypothetical Modflow streamlines" width="600"/>
 
 ----
 ----
