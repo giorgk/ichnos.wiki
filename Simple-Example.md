@@ -1,7 +1,7 @@
 # Simple Example
 In this example we will demonstrate how to prepare the input files for the various interpolation options that are currently available.
 
-This example is totally fictional and the velocity data are read from a [file](https://github.com/giorgk/ichnos/blob/master/ichnos_hou/ichnos/test_cloudall_0.dat) that we have prepare and contain some sort of random data based on a simple perlin noise generator. Don't worry if that last part it is not clear. 
+This example is totally fictional and the velocity data are read from a [file](https://github.com/giorgk/ichnos/blob/master/ichnos_hou/ichnos/test_cloudall_0.dat) that we have prepared and contain some sort of random data based on a simple perlin noise generator. Don't worry if that last part it is not clear. 
 
 # Domain
 The domain is a rectanglar with dimensions `300 x 300 x 10 m`. 
@@ -19,14 +19,14 @@ fclose(fid);
 ```
 
 ## Top and Bottom
-For simplisity we will keep the top and bottom elevations constant. Therefore we can define under the Domain section the following options:
+For simplicity we will keep the top and bottom elevations constant. Therefore we can define under the Domain section the following options:
 ```
 TopFile = 10
 BottomFile = 0
 ```
 
 # Prepare MESH2D files
-For `CLOUD` based interpolation the Following Mesh files are not needed.
+For `CLOUD` based interpolation the following mesh files are not needed.
 
 The `MESH2D` requires the preparation of 3 files: 
 i) [Node file](https://github.com/giorgk/ichnos/wiki/File-formats#node-file), 
@@ -117,7 +117,7 @@ v.X = v.X/1.5 + 150;
 v.Y = v.Y/1.5 + 150;
 v.Z = v.Z + 5;
 ```
-This data will be the base for the velocity data. First we will create an interpolant and then interpolate the data to the cloud points, mesh nodes or mesh elements.
+This dataset will be the base for the velocity data. First we will create an interpolant and then interpolate the data to the cloud points, mesh nodes or mesh elements.
 ```
 Fvel = scatteredInterpolant(v.X,v.Y,v.Z,[v.VX, v.VY, v.VZ],'linear','nearest');
 ```
@@ -137,7 +137,7 @@ fclose(fid);
 ```
 
 ## Velocity on Mesh Elements
-The velocity on a mesh with element interpolation is defined on the barycnters of the elements.
+To keep this simple we assume that the velocity on a mesh with element interpolation is defined on the barycnters of the elements.
 Therefore first we compute the barycenters of the elements and then we interpolate the velocity on those barycenters using the interpolant that we created previously
 ```
 bcXYZ = [];
@@ -158,13 +158,13 @@ fclose(fid);
 The velocity on mesh faces is the most complex case and we present a separate [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example).
 
 ## Velocity on Cloud
-For the velocity using cloud we do not need any mesh. We simply provide the coordinates of the velocity points along with the velocity values. However because Ichnos uses adaptive and anisotropic IDW interpolation for each point we need to define two additional parameters: i) The diameter and ii) the ratio. The diameter is related horizontal extent of the influence of each point, which depends on the mesh density and can be approximated by the maximum diagonal of the elements if the velocity is the result of a finite element/difference numerical simulation. The ratio is related to the influence of each point in the vertical direction and shoulf be equal to the diameter over the largest height of the element. In this simple example where the elements have identical dimensions the diameter and ration can be approximated as follows:
+For the velocity using cloud we do not need any mesh. We simply provide the coordinates of the velocity points along with the velocity values. However because Ichnos uses adaptive and anisotropic IDW interpolation for each point we need to define two additional parameters: i) The diameter and ii) the ratio. The diameter is related to the horizontal extent of the influence of each point, which depends on the mesh density and can be approximated by the maximum diagonal of the elements if the velocity is the result of a finite element/difference numerical simulation. The ratio is related to the influence of each point in the vertical direction and shoulf be equal to the diameter over the largest height of the element. In this simple example where the elements have identical dimensions the diameter and ration can be approximated as follows:
 ```
 diagXY = sqrt((300/(nNodesX-1))^2 + (300/(nNodesY-1))^2);
 diagXYZ = sqrt(diagXY^2 + (10/(nNodesZ-1))^2);
 ratio = diagXYZ/(10/(nNodesZ-1));
 ```
-Prepare the velocity data on a Cloud. THe format of the file is explained [here](https://github.com/giorgk/ichnos/wiki/File-formats#cloud)
+Prepare the velocity data on a cloud. The format of the file is explained [here](https://github.com/giorgk/ichnos/wiki/File-formats#cloud)
 ```
 Simple_CLOUD_VEL = [];
 for ii = 1:nNodesZ
@@ -181,7 +181,7 @@ fclose(fid);
 ```
 
 # Setup particles
-We will distribute a number of particles scattered randomly in the domain. To avoid particles exiting directly we will distribute the particles within 20 m away for the boundary in the horizontal direction and 1 m in the vertical direction. The following snippet distribute 1000 particles and print the to a file
+We will distribute a number of particles scattered randomly in the domain. To avoid particles exiting directly we will distribute the particles within 20 m away for the boundary in the horizontal direction and 1 m in the vertical direction. The following snippet distributes 1000 particles and print them to a file
 ```
 fid = fopen('Simple_Example_particles.ich','w');
 fprintf(fid,'%d %d %.2f %.2f %.2f 0\n', [ones(nPart,1) [1:nPart]' pt]');
@@ -190,7 +190,7 @@ fclose(fid);
 
 # Configuration files
 ## Main Configuration file options
-In the following we list the required options to run Ichnos using hte files we prepare in the previous section 
+In the following we list the required options to run Ichnos using the files we prepare in the previous section 
 
 ### Velocity section
 For Cloud we need to change the `MESH2D` to `CLOUD`. The `SimpleExample_vf.ini` is the velocity configuration file that is explained in the next section.
@@ -299,7 +299,7 @@ Selem = readICHNOStraj('output\SimpleExample_ELEM_out_iter_0000.traj');
 Scloud = readICHNOStraj('output\SimpleExample_CLOUD_out_iter_0000.traj');
 ```
 
-To plot those we can use the following snippet. First we plot the outline of the 3D domain and the last 3 lines plot the actual streamlines
+The following snippet plots the streamlines. First we plot the outline of the 3D domain and the last 3 code lines plot the actual streamlines
 ```
 figure()
 clf
@@ -319,7 +319,7 @@ By changing the `Snode` to `Selem` and `Scloud` we can print all of them as foll
 <img src="img/SimpleExampleELEM.png" alt="Simple example mesh" width="383"/>
 <img src="img/SimpleExampleCLOUD.png" alt="Simple example mesh" width="400"/>
 
-Due to the very coarse discretization it should be expected that the velocity fields are very different for the different interpolation methods even though the are derived from the same data. 
+Due to the very coarse discretization it should be expected that the velocity fields are very different for they different interpolation methods even though the are derived from the same data. 
 
 # FACE interpolation 
 Due to the complexity of the face interpolation we provide a separate example [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) on how to prepare the files.
