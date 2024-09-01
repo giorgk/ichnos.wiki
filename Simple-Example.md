@@ -97,7 +97,7 @@ plot(ND(:,1), ND(:,2),'.r','MarkerSize',20)
 
 ### Elevation file
 ```
-Elev = repmat(linspace(300,0,nNodesZ),size(ND,1),1);
+Elev = repmat(linspace(10,0,nNodesZ),size(ND,1),1);
 ```
 Print the file
 ```
@@ -129,6 +129,12 @@ for ii = 1:nNodesZ
     MESH2D_NODE_VEL = [MESH2D_NODE_VEL; Fvel(ND(:,1),ND(:,2),Elev(:,ii))];
 end
 ```
+Print the file
+```
+fid = fopen('Simple_MESH2D_NODE_Vel_000.ich','w');
+fprintf(fid,'%.7e %.7e %.7e\n', MESH2D_NODE_VEL');
+fclose(fid);
+```
 
 ## Velocity on Mesh Elements
 The velocity on a mesh with element interpolation is defined on the barycnters of the elements.
@@ -144,7 +150,7 @@ MESH2D_ELEM_VEL = Fvel(bcXYZ(:,1), bcXYZ(:,2), bcXYZ(:,3));
 ```
 Print the mesh element velocity
 ```
-fid = fopen('Simple_MESH2D_ELEM_Vel.ich','w');
+fid = fopen('Simple_MESH2D_ELEM_Vel_000.ich','w');
 fprintf(fid,'%.7e %.7e %.7e\n', MESH2D_ELEM_VEL');
 fclose(fid);
 ```
@@ -169,19 +175,158 @@ end
 ```
 Print the file
 ```
-fid = fopen('Simple_CLOUD_Vel.ich','w');
+fid = fopen('Simple_CLOUD_Vel_000.ich','w');
 fprintf(fid,'%.2f %.2f %.2f %d %.2f %.2f %.7e %.7e %.7e\n', Simple_CLOUD_VEL');
 fclose(fid);
 ```
 
+# Setup particles
+We will distribute a number of particles scattered randomly in the domain. To avoid particles exiting directly we will distribute the particles within 20 m away for the boundary in the horizontal direction and 1 m in the vertical direction. The following snippet distribute 1000 particles and print the to a file
+```
+fid = fopen('Simple_Example_particles.ich','w');
+fprintf(fid,'%d %d %.2f %.2f %.2f 0\n', [ones(nPart,1) [1:nPart]' pt]');
+fclose(fid);
+```
+
 # Configuration files
+## Main Configuration file options
+In the following we list the required options to run Ichnos using hte files we prepare in the previous section 
 
-=== "C"
+### Velocity section
+For Cloud we need to change the `MESH2D` to `CLOUD`. The `SimpleExample_vf.ini` is the velocity configuration file that is explained in the next section.
+```
+[Velocity]
+XYZType = MESH2D
+Type = DETRM
+ConfigFile = SimpleExample_vf.ini
+```
 
-    code here
+### Domain section
+```
+[Domain]
+Outline = simpleFace_outline.ich
+TopFile = 10
+BottomFile = 0
+```
 
-=== "C++"
+### Step configuration section
+There are other options but they do not affect this simple tracing simulation 
+```
+[StepConfig]
+Method = Euler
+Direction = 1
+StepSize = 5
+```
 
-    more code
+### Input - Output section
+```
+[InputOutput]
+ParticleFile = Simple_Example_particles.ich
+WellFile = 
+OutputFile = output/SimpleExample_NODE_out
+PrintH5 = 1
+PrintASCII = 1
+```
+
+### Other section
+```
+[Other]
+Version = 0.5.06
+Nrealizations = 1
+nThreads = 1
+RunAsThread = 1
+OutFreq = 10
+```
+
+## Velocity configuration file
+### Velocity section
+```
+[Velocity]
+Prefix = SimpleFace_vel_
+LeadingZeros = 3
+Suffix = .ich
+Type = DETRM
+RepeatTime = 0
+Multiplier = 1
+```
+
+### MESH2D section
+For the MESH2D we define a MESH2D section with the following options:
+```
+[MESH2D]
+NodeFile = SimpleFace_Node.ich
+MeshFile = SimpleFace_Mesh.ich
+ElevationFile = SimpleFace_Elev.ich
+FaceIdFile = SimpleFace_faceIds.ich
+Nlayers = 2
+INTERP = NODE
+```
+The number of layers is equal to `nNodesZ - 1`, while the `INTERP` should be set to `NODE` or `ELEMENT` depending the velocity interpolation that we use.
+
+### CLOUD section
+For `CLOUD` interpolation we ommit the MESH2D section and instead we set up a CLOUD section as follows:
+```
+[CLOUD]
+Power = 3.0
+Scale = 1.0
+InitDiameter = 100
+InitRatio = 20
+GraphPrefix = 
+Threshold = 0.1
+```
+The initial diameter is used for the first particle position of the streamline and should be set equal to the largest diagonal of the cloud points. The ration should be set equal to the average point ratio.
+
+# Run Ichnos
+Ichnos is a console application and can be run in a terminal using the following command
+```
+ichnos.exe -c SimpleExample_config.ini
+```
+
+Alternatively, you can run the simulation using more cores as follows:
+```
+C:\"Program Files\Microsoft MPI"\Bin\mpiexec.exe -n 4 ichnos.exe -c SimpleExample_config.ini
+```
+
+# Results
+To read the results within matlab requires one line of code using the function [readICHNOStraj](https://github.com/UCD-GW-Nitrate/gwtools/blob/master/Matlab/readICHNOStraj.m) function which is part of our [gwtools](https://github.com/UCD-GW-Nitrate/gwtools) repository.
+
+In this example we first run the three simulations i) MESH2D (NODE interpolation), ii) MESH2D (ELEMENT interpolation) and iii) CLOUD interpolation. We did that by changing the keywords in the two configuration files.
+
+Once the simulations were run we can read the results as follows
+```
+Snode = readICHNOStraj('output\SimpleExample_NODE_out_iter_0000.traj');
+Selem = readICHNOStraj('output\SimpleExample_ELEM_out_iter_0000.traj');
+Scloud = readICHNOStraj('output\SimpleExample_CLOUD_out_iter_0000.traj');
+```
+
+To plot those we can use the following snippet. First we plot the outline of the 3D domain and the last 3 lines plot the actual streamlines
+```
+figure()
+clf
+plot3(domain_poly([1:4 1],1), domain_poly([1:4 1],2), 0*ones(1,5),'b')
+hold on
+plot3(domain_poly([1:4 1],1), domain_poly([1:4 1],2), 10*ones(1,5),'b')
+for ii = 1:4
+    plot3([domain_poly(ii,1);domain_poly(ii,1)], [domain_poly(ii,2);domain_poly(ii,2)], [0 10],'b')
+end
+for ii = 1:length(Snode)
+plot3(Snode(ii,1).p(:,1), Snode(ii,1).p(:,2), Snode(ii,1).p(:,3))
+end
+```
+By changing the `Snode` to `Selem` and `Scloud` we can print all of them as follows
+
+<img src="img/SimpleExampleNODE.png" alt="Simple example mesh" width="400"/>
+<img src="img/SimpleExampleELEM.png" alt="Simple example mesh" width="383"/>
+<img src="img/SimpleExampleCLOUD.png" alt="Simple example mesh" width="400"/>
+
+Due to the very coarse discretization it should be expected that the velocity fields are very different for the different interpolation methods even though the are derived from the same data. 
+
+# FACE interpolation 
+Due to the complexity of the face interpolation we provide a separate example [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) on how to prepare the files.
+
+
+
+
+
 
 

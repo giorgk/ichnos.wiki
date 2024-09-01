@@ -11,6 +11,20 @@ The __MESH2D__ can be used for the cases where the 3D mesh is created by extrudi
 
 The input data depend on the structure type. Here we have grouped the data preparation into these two categories
 
+# Simple examples
+First we have prepared an example that shows how to prepare the input files for a simple hypothetical domain where the velocity data are not derived by a numerical simulation code but from a random noise.
+
+The first example shows the preparation of input files for the `CLOUD` and `MESH2D` with `NODE` and `ELEMENT` interpolation
+
+- [Simple Example](https://github.com/giorgk/ichnos/wiki/Simple-Example)
+
+The second example focuses on the `FACE` interpolation with `MESH2D`
+
+- [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example)
+
+
+# Examples based on groundwater numerical codes
+
 
 ## CLOUD
 The data preparation is slightly different depending on the number of processors used.
@@ -18,14 +32,14 @@ The data preparation is slightly different depending on the number of processors
 - [C2VSim on a single processor or as threaded](https://github.com/giorgk/ichnos/wiki/C2VSIM-single-processor)
 
 - [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSIM-multi-processor)
-- :construction: [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon).
+<!-- - :construction: [C2VSim Coarse Grid (Based on IWFM3.02)](https://github.com/giorgk/ichnos/wiki/C2VSim-Coarse-Grid) (Coming soon). -->
 
-### Hypothetical example (Coming soon)
+<!-- ### Hypothetical example (Coming soon)
 - :construction: [Based on Modflow simulation]()
 - :construction: [Based on AMR simulation code]()
 
 ### Examples based on CVHM (Coming soon)
-- :construction: [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors))
+- :construction: [CVHM multi processor](https://github.com/giorgk/ichnos/wiki/CVHM-(multi-processors)) -->
 
 
 ## MESH2D
@@ -36,18 +50,17 @@ For the MESH2D structure type Ichnos supports three types of interpolation.
 ### Examples based on C2VSim
 - [C2VSim on a single processor or as thread](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh)
 - [C2VSim on multi processors](https://github.com/giorgk/ichnos/wiki/C2VSim-MESH2D-Element-Multi-processor)
-- :construction: [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO)
+<!-- - :construction: [C2VSim using face interpolation](https://github.com/giorgk/ichnos/wiki/C2VSim-Element-Mesh) (TODO) -->
 
 ### Examples based on Hydrogeosphere/Tecplot
 - [Based on a Hydrogeosphere Simulation](https://github.com/giorgk/ichnos/wiki/HGS-example)
-- [C2VSim Tecplot output]()
+<!-- - [C2VSim Tecplot output]() -->
 
 ### Face Interpolation example
-Among all interpolation options that are available at Ichnos the `FACE` interpolation is probably the most difficult to prepare. In the following we have prepared two examples.
+Among all interpolation options that are available at Ichnos the `FACE` interpolation is probably the most difficult to prepare. It is highly recommended to go through the [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) before delving into the following Modflow based example
 
-1. [Simple Face example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) </br> In this example we built via code a very simple mesh 3x3 and hardcode the face velocity and discuss how to format the face velocity files.
 
-2. [Hypothetical Modflow](https://github.com/giorgk/ichnos/wiki/Modflow-example)</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
+ - [Hypothetical Modflow](https://github.com/giorgk/ichnos/wiki/Modflow-example)</br> This example is based on a hypothetical modflow simulation and shows how to read the Modflow velocity and prepare the Ichnos input files.   
 
 ### Examples based on CVHM2 (Modflow)
 - [Element interpolation](https://github.com/giorgk/ichnos/wiki/CVHM2-element-single-proc)
