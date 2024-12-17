@@ -4,7 +4,7 @@ In this example we will demonstrate how to prepare the input files for the vario
 This example is totally fictional and the velocity data are read from a [file](https://github.com/giorgk/ichnos/blob/master/ichnos_hou/ichnos/test_cloudall_0.dat) that we have prepared and contain some sort of random data based on a simple perlin noise generator. Don't worry if that last part it is not clear. 
 
 # Domain
-The domain is a rectanglar with dimensions `300 x 300 x 10 m`. 
+The domain is rectanglular with dimensions `300 x 300 x 10 m`. 
 ## Outline
 First we need to define the domain outline in the 2D coordinate space.
 ```
@@ -158,7 +158,7 @@ fclose(fid);
 The velocity on mesh faces is the most complex case and we present a separate [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example).
 
 ## Velocity on Cloud
-For the velocity using cloud we do not need any mesh. We simply provide the coordinates of the velocity points along with the velocity values. However because Ichnos uses adaptive and anisotropic IDW interpolation for each point we need to define two additional parameters: i) The diameter and ii) the ratio. The diameter is related to the horizontal extent of the influence of each point, which depends on the mesh density and can be approximated by the maximum diagonal of the elements if the velocity is the result of a finite element/difference numerical simulation. The ratio is related to the influence of each point in the vertical direction and shoulf be equal to the diameter over the largest height of the element. In this simple example where the elements have identical dimensions the diameter and ration can be approximated as follows:
+For the velocity using cloud we do not need any mesh. We simply provide the coordinates of the velocity points along with the velocity values. However because Ichnos uses adaptive and anisotropic IDW interpolation for each point we need to define two additional parameters: i) The diameter and ii) the ratio. The diameter is related to the horizontal extent of the influence of each point, which depends on the mesh density and can be approximated by the maximum diagonal of the elements if the velocity is the result of a finite element/difference numerical simulation. The ratio is related to the influence of each point in the vertical direction and shoulf be equal to the diameter over the largest height of the element. In this simple example where the elements have identical dimensions the diameter and ratio can be approximated as follows:
 ```
 diagXY = sqrt((300/(nNodesX-1))^2 + (300/(nNodesY-1))^2);
 diagXYZ = sqrt(diagXY^2 + (10/(nNodesZ-1))^2);
@@ -181,8 +181,11 @@ fclose(fid);
 ```
 
 # Setup particles
-We will distribute a number of particles scattered randomly in the domain. To avoid particles exiting directly we will distribute the particles within 20 m away for the boundary in the horizontal direction and 1 m in the vertical direction. The following snippet distributes 1000 particles and print them to a file
+We will distribute a number of particles scattered randomly in the domain. To avoid particles exiting the domain very quickly we will distribute the particles 20 m away from the boundary in the horizontal direction and 1 m in the vertical direction. The following snippet distributes 1000 particles and print them to a file
 ```
+nPart = 1000;
+pt = [50 + 200*rand(nPart,2) 1+8*rand(nPart,1)];
+
 fid = fopen('Simple_Example_particles.ich','w');
 fprintf(fid,'%d %d %.2f %.2f %.2f 0\n', [ones(nPart,1) [1:nPart]' pt]');
 fclose(fid);
@@ -319,10 +322,10 @@ By changing the `Snode` to `Selem` and `Scloud` we can print all of them as foll
 <img src="img/SimpleExampleELEM.png" alt="Simple example mesh" width="383"/>
 <img src="img/SimpleExampleCLOUD.png" alt="Simple example mesh" width="400"/>
 
-Due to the very coarse discretization it should be expected that the velocity fields are very different for they different interpolation methods even though the are derived from the same data. 
+Due to the very coarse discretization it is expected that the particle tracking resutls may be very different for each interpolation method even though the velocity fields are derived from the same data. 
 
 # FACE interpolation 
-Due to the complexity of the face interpolation we provide a separate example [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) on how to prepare the files.
+For the face interpolation we provide a separate example [Simple Face Example](https://github.com/giorgk/ichnos/wiki/Simple-Face-Example) on how to prepare the files.
 
 
 

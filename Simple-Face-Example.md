@@ -77,7 +77,7 @@ face_Vels = zeros(size(msh,1),4);
 cnt_fc = 1;
 ```
 
-Now we loop through the elements `ii` and then through the element faces `j`. The `ida`, `idb` hold the node ids of the current face. If we visiting the first element `ii==1` then we know that all faces are new. If not then we check to see if the face already exist in the `face_nodes` variable. The face ids can be stored as [ida idb] or [idb ida] therefore we check both ways. If the face [ida idb] is new (`isempty(idx) = true`) we add a new face, if not we add the right face id in the `face_Vels` variable.
+Now we loop through the elements `ii` and then through the element faces `j`. The `ida`, `idb` hold the node ids of the current face. When we visit the first element `ii==1` we know that all faces are new. If not, we check to see if the face already exist in the `face_nodes` variable. The face ids can be stored as `[ida idb]` or `[idb ida]` therefore we check both ways. If the face `[ida idb]` is new eg. `isempty(idx) = true`, we add a new face, if not we add the face id in the `face_Vels` variable.
 ```
 for ii = 1:size(msh,1)
     for j = 1:size(msh,2)
@@ -111,7 +111,7 @@ end
 face_nodes(cnt_fc:end,:) = [];
 ```
 
-Following the Ichnos convention for the face flow direction ([see here](https://github.com/giorgk/ichnos/wiki/File-formats#face-file))We have to reverse the signs of the first and fourth faces for each element.
+Following the Ichnos convention for the face flow direction ([see here](https://github.com/giorgk/ichnos/wiki/File-formats#face-file)), we reverse the signs of the first and fourth faces for each element.
 ```
 face_Vels(:,1) = -1*face_Vels(:,1);
 face_Vels(:,4) = -1*face_Vels(:,4);
@@ -124,7 +124,7 @@ fclose(fid);
 ```
 
 ### Velocity
-Since this example is not a product of a simulation we will hard code the velocity field using the following flow directions
+Since this example is not a product of a simulation, we will hard code the velocity field using the following flow directions
 
 <img src="img/SimpleFaceFlows.png" alt="Flow direction in the simple face example" width="400"/>
 
@@ -307,7 +307,7 @@ The following figure shows  the output of S structure
 
 `Eid` and `Sid` are the ids that we setup in the particle file. `p`, `v` and `t` contain the positions the velocities and the time at each particle position. `ER` is the termination reason. [See here](https://github.com/giorgk/ichnos/wiki/File-formats#output-file) for a list of termination reasons. `Xend, Yend` are the last point of the particle tracking, `Time` is the total travel time and `Len` is the length of the streamline
 
-Next we will plot the streamlines overalied on the mesh. Note that for too many streamlines e.g. hundrends with many points plotting can be very tricky in matlab
+Next we will plot the streamlines overalayed on the mesh. Note that for large number of streamlines e.g. hundrends to thousands with many particle points, plotting can be very tricky in matlab.
 ```
 figure()
 clf

@@ -285,8 +285,11 @@ This is a list of options that define the input particles and the output files
 |OutputFile|`[string]`|This is a prefix for the output files|
 |PrintH5|`[boolean]`|Print the output files as HDF5|
 |PrintASCII|`[boolean]`|Print the output files as ASCII|
+|Pprecision|`[integer]`|Specifies the precision of particles position. This is the number of decimal digits.|
+|Vprecision|`[integer]`|Specifies the precision of particles velocities. The velocity is printed as scientific notation #.#####e+#|
+|Tprecision|`[integer]`|Specifies the precision of particles time. The time is printed as scientific notation #.#####e+#|
 |ParticlesInParallel|`[integer]`|Lets suppose that you want to run 1 million particles. Running them at once will produce a huge output file. Instead, one can set how many particles to run simultaneously (in practice this is not simultaneously) and print one output file for a group of N particles|
-|GatherOneFile|`[boolean]`|| 
+|GatherOneFile|`[boolean]`|Obsolete option| 
 
 The section should look like the following:
 ```
